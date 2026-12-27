@@ -446,9 +446,9 @@ function weatherTextInfo(text,iconCode){
  else if(/snow|برف|sleet/.test(s)){icon='🌨️';fa='برفی';}
  else if(/rain|shower|drizzle|باران|رگبار/.test(s)){icon='🌧️';fa='بارانی';}
  else if(/fog|mist|مه/.test(s)){icon='🌫️';fa='مه‌آلود';}
+ else if(/partly|کمی ابری/.test(s)){icon='🌤️';fa='کمی ابری';}
  else if(/cloud|overcast|ابری/.test(s)){icon='☁️';fa='ابری';}
  else if(/sun|clear|آفتاب|صاف/.test(s)){icon='☀️';fa='صاف';}
- else if(/partly|کمی ابری/.test(s)){icon='🌤️';fa='کمی ابری';}
  if(!raw&&validNum(iconCode)){
   const n=Number(iconCode);
   if([11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44].includes(n))icon='🌦️';
@@ -485,6 +485,10 @@ function renderWeather(data){
  if(!Array.isArray(forecast)||!forecast.length)throw Error('invalid-wmo-forecast');
  const today=forecast[0],wx=weatherTextInfo(today?.weather||today?.wxdesc,today?.weatherIcon);
  const panel=document.querySelector('.weather-panel');
+ if(weather3D){
+  const weatherCode=/برفی/.test(wx.label)?71:/بارانی/.test(wx.label)?61:/رعدوبرق/.test(wx.label)?95:/مه‌آلود/.test(wx.label)?45:/ابری/.test(wx.label)?3:0;
+  weather3D.setWeather({current:{weather_code:weatherCode,wind_speed_10m:4,is_day:1}});
+ }
  if(panel){
   const s=wx.label;
   const kind=/برفی/.test(s)?'snow':/بارانی/.test(s)?'rain':/رعدوبرق/.test(s)?'storm':/مه‌آلود/.test(s)?'fog':/ابری/.test(s)?'cloudy':'sunny';
