@@ -517,7 +517,7 @@ refreshAll();
 window.addEventListener('load',()=>setTimeout(()=>$('loader')?.classList.add('hide'),900));
 setTimeout(()=>$('loader')?.classList.add('hide'),5000);
 setInterval(()=>{if(!document.hidden)loadWeather()},10*60*1000);
-setInterval(()=>{if(!document.hidden)loadAir()},10*60*1000);
+setInterval(()=>{if(!document.hidden)loadAir()},60*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)refreshAll()});
 $('refresh')?.addEventListener('click',refreshAll);
 window.addEventListener('online',refreshAll);
