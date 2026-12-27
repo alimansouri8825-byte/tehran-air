@@ -447,7 +447,7 @@ function faDigits(value){
 }
 function htmlPlain(value){
  const doc=new DOMParser().parseFromString(String(value||''),'text/html');
- return (doc.body.textContent||'').replace(/\\s+/g,' ').trim();
+ return (doc.body.textContent||'').replace(/\s+/g,' ').trim();
 }
 function weatherTextInfo(text){
  const raw=String(text||'').trim(),s=raw.toLowerCase();
@@ -462,24 +462,23 @@ function weatherTextInfo(text){
  return{icon,label:fa,detail:raw||fa};
 }
 function irimoNumber(value){
- const m=faDigits(htmlPlain(value)).replace(/,/g,'').match(/-?\\d+(?:\\.\\d+)?/);
+ const m=faDigits(htmlPlain(value)).replace(/,/g,'').match(/-?\d+(?:\.\d+)?/);
  return m?Number(m[0]):null;
 }
 function irimoField(html,label){
- const escaped=label.replace(/[.*+?^${}()|[\\]\\\\]/g,'\\\\$&');
- const re=new RegExp("<span[^>]*class=['\\\"][^'\\\"]*wet_s_wblk_caption[^'\\\"]*['\\\"][^>]*>\\\\s*"+escaped+"\\\\s*<\\\\/span>[\\\\s\\\\S]{0,220}?<span[^>]*class=['\\\"][^'\\\"]*wet_s_wblk_data[^'\\\"]*['\\\"][^>]*>([\\\\s\\\\S]*?)<\\\\/span>","i");
+ const re=new RegExp("<span[^>]*class=['\"][^'\"]*wet_s_wblk_caption[^'\"]*['\"][^>]*>\\s*"+label+"\\s*</span>[\\s\\S]{0,220}?<span[^>]*class=['\"][^'\"]*wet_s_wblk_data[^'\"]*['\"][^>]*>([\\s\\S]*?)</span>","i");
  const m=html.match(re);
  return m?htmlPlain(m[1]):'';
 }
 function parseIrimoWeather(html){
- const current=html.match(/id=["']divCurrentWeather["'][\\s\\S]*?(?=id=["']divFutureWeather["']|$)/i)?.[0]||'';
+ const current=html.match(/id=["']divCurrentWeather["'][\s\S]*?(?=id=["']divFutureWeather["']|$)/i)?.[0]||'';
  if(!current)throw Error('IRIMO current weather section not found');
- const tempMatch=current.match(/font-size:\\s*48px[^>]*>([\\s\\S]*?)<\\/div>/i);
- const conditionMatch=current.match(/font-size:\\s*18px[^>]*>([\\s\\S]*?)<\\/div>/i);
+ const tempMatch=current.match(/font-size:\s*48px[^>]*>([\s\S]*?)<\/div>/i);
+ const conditionMatch=current.match(/font-size:\s*18px[^>]*>([\s\S]*?)<\/div>/i);
  const field=(label)=>irimoField(current,label);
  const windText=field('سرعت باد:');
- const windKm=windText.match(/([\\d۰-۹٠-٩]+)\\s*کیلومتر/);
- const windMs=windText.match(/([\\d۰-۹٠-٩]+)\\s*متر/);
+ const windKm=windText.match(/([\d۰-۹٠-٩]+)\s*کیلومتر/);
+ const windMs=windText.match(/([\d۰-۹٠-٩]+)\s*متر/);
  const humidity=irimoNumber(field('نم نسبی:'));
  const visibilityText=field('دید افقی:');
  let visibility=irimoNumber(visibilityText);
@@ -488,14 +487,14 @@ function parseIrimoWeather(html){
  const rain=/صفر/.test(rainText)?0:irimoNumber(rainText);
  const max24=irimoNumber(field('بیشینه دما در 24 ساعت گذشته:'));
  const min24=irimoNumber(field('کمینه دما در 24 ساعت گذشته:'));
- const update=current.match(/آخرین بروز رسانی:\\s*([^<]+)/i);
- const future=html.match(/id=["']divFutureWeather["'][\\s\\S]*?(?=id=["']div[A-Z]|$)/i)?.[0]||'';
- const labels=[...future.matchAll(/24 ساعت (اول|دوم|سوم)<\\/div>/g)];
+ const update=current.match(/آخرین بروز رسانی:\s*([^<]+)/i);
+ const future=html.match(/id=["']divFutureWeather["'][\s\S]*?<\/table>/i)?.[0]||'';
+ const labels=[...future.matchAll(/24 ساعت (اول|دوم|سوم)<\/div>/g)];
  const periods=labels.map((m,i)=>{
   const segment=future.slice(m.index,labels[i+1]?.index??future.length);
-  const condition=segment.match(/height:70px[^>]*>([\\s\\S]*?)<\\/div>/i);
-  const low=segment.match(/direction:ltr[^>]*>\\s*([^<]*?)°[^<]*<img[^>]*downL/i);
-  const high=segment.match(/upL\\.png[^>]*>\\s*&nbsp;\\s*([^<]*?)°/i);
+  const condition=segment.match(/height:70px[^>]*>([\s\S]*?)<\/div>/i);
+  const low=segment.match(/direction:ltr[^>]*>\s*([^<]*?)°[^<]*<img[^>]*downL/i);
+  const high=segment.match(/upL\.png[^>]*>\s*&nbsp;\s*([^<]*?)°/i);
   return{period:'۲۴ ساعت '+m[1],condition:condition?htmlPlain(condition[1]):'',min:low?irimoNumber(low[1]):null,max:high?irimoNumber(high[1]):null};
  });
  const result={
