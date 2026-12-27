@@ -1,0 +1,7 @@
+{
+  "source": "IQAir AirVisual",
+  "status": "not_configured",
+  "message": "Add repository secret IQAIR_API_KEY and run the Update Tehran air data workflow.",
+  "fetchedAt": null,
+  "data": null
+}
