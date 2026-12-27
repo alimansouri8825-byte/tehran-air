@@ -93,6 +93,27 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 @media(prefers-reduced-motion:reduce){.weather-person,.person-hair,.person-body,.person-arm,.person-scarf,.person-scarf:after{animation:none!important}}
 
 @media(prefers-reduced-motion:reduce){.scene-sun,.scene-sun:after,.scene-stars,.scene-cloud,.scene-rain,.scene-snow,.scene-snow:after{animation:none!important}}
+
+/* Weather-aware outfit details and layered depth */
+.weather-person{perspective:700px}
+.person-head{box-shadow:inset -5px 0 0 rgba(90,45,36,.12),inset 4px 0 5px rgba(255,255,255,.18),0 3px 7px rgba(0,0,0,.2)}
+.person-body{box-shadow:inset 7px 0 10px rgba(255,255,255,.13),inset -8px 0 12px rgba(0,0,0,.18),0 5px 12px rgba(0,0,0,.12)}
+.person-leg:after{content:"";position:absolute;bottom:0;left:-4px;width:29px;height:9px;border-radius:8px 10px 4px 4px;background:linear-gradient(90deg,#0b1421,#26384b)}
+.person-scarf{box-shadow:0 2px 4px rgba(0,0,0,.16)}
+.weather-panel.warm-weather .person-body{background:linear-gradient(100deg,#f1d6a5,#d6a96e 52%,#9f7652);height:91px}
+.weather-panel.warm-weather .person-arm{background:linear-gradient(90deg,#e8c69b,#b98765)}
+.weather-panel.warm-weather .person-scarf{opacity:0}
+.weather-panel.cold-weather .person-body{background:linear-gradient(100deg,#f1f5f8 0%,#a9c1d2 34%,#58758e 75%,#314b64 100%);height:112px}
+.weather-panel.cold-weather .person-scarf{background:#d85e54}
+.weather-panel.cold-weather .person-scarf:after{background:#d85e54}
+.weather-panel.wet-weather .person-body{background:linear-gradient(100deg,#9fb9ca 0%,#54758e 40%,#29465f 100%)}
+.weather-panel.wet-weather .person-scarf{background:#d5dce2}
+.weather-panel.wet-weather .person-scarf:after{background:#d5dce2}
+.weather-panel.wind-strong .person-hair{animation-duration:1.05s}
+.weather-panel.wind-strong .person-scarf{animation-duration:.58s}
+@media(max-width:520px){.weather-person{left:0;transform:scale(.7);opacity:.88}.weather-panel .weather-top,.weather-panel .weather-metrics{position:relative;z-index:3}}
+@media(prefers-reduced-motion:reduce){.weather-person,.person-hair,.person-body,.person-arm,.person-scarf,.person-scarf:after{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -137,22 +158,153 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 <footer class="foot"><div><b>TEHRAN AIR</b> &nbsp;·&nbsp; پایش هوای پایتخت</div><div>اطلاعات این صفحه جنبهٔ اطلاع‌رسانی دارد و جایگزین هشدارهای رسمی نیست.</div></footer>
 </div>
 <script>
+
 const $=id=>document.getElementById(id);
 const tehran={latitude:35.6892,longitude:51.3890};
 const faDate=new Intl.DateTimeFormat('fa-IR',{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'Asia/Tehran'});
 const faTime=new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'});
-function setText(id,value){$(id).textContent=value}
-function validNum(v){return v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))}
-function showNum(v,digits=0){return validNum(v)?Number(v).toFixed(digits):'—'}
-function aqiInfo(v){if(v<=50)return{label:'پاک',color:'#4bd6a0',advice:'کیفیت هوا مطلوب است و برای فعالیت معمول در فضای باز مناسب ارزیابی می‌شود.'};if(v<=100)return{label:'قابل‌قبول',color:'#f6cb65',advice:'کیفیت هوا قابل‌قبول است؛ افراد بسیار حساس بهتر است شرایط را زیر نظر داشته باشند.'};if(v<=150)return{label:'ناسالم برای گروه‌های حساس',color:'#ff9c55',advice:'گروه‌های حساس بهتر است فعالیت طولانی و سنگین در فضای باز را کاهش دهند.'};if(v<=200)return{label:'ناسالم',color:'#ff6677',advice:'بهتر است همه افراد فعالیت طولانی و سنگین در فضای باز را کاهش دهند.'};if(v<=300)return{label:'بسیار ناسالم',color:'#c28bff',advice:'از فعالیت سنگین در فضای باز پرهیز کنید و اطلاعیه‌های رسمی را دنبال کنید.'};return{label:'خطرناک',color:'#d98a9c',advice:'شرایط بسیار نامطلوب است؛ در فضای بسته بمانید و هشدارهای رسمی را دنبال کنید.'}}
-function pollutantName(v){return({p2:'PM2.5',p1:'PM10',o3:'ازن (O₃)',n2:'دی‌اکسید نیتروژن',s2:'دی‌اکسید گوگرد',co:'مونوکسید کربن'})[v]||v||'—'}
-function renderAir(data){const c=data&&data.current;if(!c||!validNum(c.us_aqi)){$('apiNotice').classList.add('show');setText('liveText','شاخص هوا در دسترس نیست');return}const v=Math.round(Number(c.us_aqi));const info=aqiInfo(v);setText('aqiValue',v);setText('aqiStatus',info.label);$('aqiStatus').style.color=info.color;$('gaugeProgress').style.stroke=info.color;$('gaugeProgress').style.strokeDashoffset=565-(Math.min(v,500)/500)*565;setText('airHeadline',v<=50?'هوای تهران پاک است':v<=100?'هوای تهران قابل‌قبول است':'کیفیت هوای تهران نیازمند توجه است');setText('airAdvice',info.advice+' این شاخص بر پایه مدل‌سازی کیفیت هواست و اندازه‌گیری مستقیم ایستگاه‌های شهرداری نیست.');setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');setText('aqiChina',validNum(c.european_aqi)?Math.round(Number(c.european_aqi)):'—');setText('airUpdated',c.time?'آخرین به‌روزرسانی: '+faTime.format(new Date(c.time)):'زمان ثبت نشده');setText('liveText','شاخص مدل‌سازی‌شده دریافت شد');$('apiNotice').classList.remove('show') }
-function weatherInfo(code){if(code===0)return['☀️','آفتابی'];if([1,2].includes(code))return['🌤️','کمی ابری'];if(code===3)return['☁️','ابری'];if([45,48].includes(code))return['🌫️','مه‌آلود'];if([51,53,55,56,57].includes(code))return['🌦️','نم‌نم باران'];if([61,63,65,66,67,80,81,82].includes(code))return['🌧️','بارانی'];if([71,73,75,77,85,86].includes(code))return['🌨️','برفی'];if([95,96,99].includes(code))return['⛈️','رعدوبرق'];return['🌡️','وضعیت متغیر']}
-function renderWeather(d){if(!d||!d.current||!d.daily||!Array.isArray(d.daily.time)||!d.daily.time.length)throw Error('invalid-weather-data');const c=d.current;const code=Number(c.weather_code);const panel=document.querySelector('.weather-panel');const isNight=Number(c.is_day)===0;const kind=([0].includes(code)?'sunny':([1,2,3].includes(code)?'cloudy':([45,48].includes(code)?'fog':([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':([71,73,75,77,85,86].includes(code)?'snow':([95,96,99].includes(code)?'storm':'cloudy'))))));panel.classList.remove('night','day-sunny','day-cloudy','day-fog','day-rain','day-snow','day-storm');panel.classList.add((isNight?'night ':'')+'day-'+kind);const windSpeed=Number(c.wind_speed_10m)||0;panel.classList.toggle('wind-strong',windSpeed>=22);panel.style.setProperty('--wind-speed',Math.max(.45,2.8-windSpeed*.055)+'s');const [icon,desc]=weatherInfo(code);setText('weatherIcon',icon);setText('temperature',showNum(c.temperature_2m)+'°');setText('weatherDesc',desc);setText('feelsLike',showNum(c.apparent_temperature)+'°');setText('humidity',showNum(c.relative_humidity_2m)+'٪');setText('wind',showNum(c.wind_speed_10m)+' km/h');setText('rain',showNum(c.precipitation,1)+' mm');const day=d.daily;setText('highLow',showNum(day.temperature_2m_max[0])+'° / '+showNum(day.temperature_2m_min[0])+'°');setText('weatherUpdated','به‌روزرسانی '+faTime.format(new Date(c.time)));const names=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];$('forecast').innerHTML=day.time.slice(0,5).map((date,i)=>{const [ico,label]=weatherInfo(day.weather_code[i]);const dt=new Date(date+'T12:00:00Z');const name=i===0?'امروز':names[dt.getUTCDay()];return '<div class="day"><div class="day-name">'+name+'</div><div class="day-icon" title="'+label+'">'+ico+'</div><div class="day-temp">'+Math.round(day.temperature_2m_max[i])+'° <small>'+Math.round(day.temperature_2m_min[i])+'°</small></div></div>'}).join('')}
-async function loadAir(){try{const q=new URLSearchParams({latitude:tehran.latitude,longitude:tehran.longitude,current:'us_aqi,european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide',timezone:'Asia/Tehran'});const r=await fetch('https://air-quality-api.open-meteo.com/v1/air-quality?'+q,{cache:'no-store'});if(!r.ok)throw Error('air-quality');renderAir(await r.json())}catch(e){$('apiNotice').classList.add('show');setText('liveText','شاخص هوا متصل نیست')}}
-async function loadWeather(){try{const q=new URLSearchParams({latitude:tehran.latitude,longitude:tehran.longitude,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min',timezone:'Asia/Tehran',forecast_days:'5'});const r=await fetch('https://api.open-meteo.com/v1/forecast?'+q,{cache:'no-store'});if(!r.ok)throw Error('weather');renderWeather(await r.json())}catch(e){setText('weatherDesc','دریافت اطلاعات آب‌وهوا ناموفق بود');setText('weatherUpdated','اتصال برقرار نشد')}}
-async function refreshAll(){const b=$('refresh');b.disabled=true;b.style.opacity='.6';b.style.transform='rotate(180deg)';await Promise.allSettled([loadAir(),loadWeather()]);b.style.transform='';b.style.opacity='1';b.disabled=false;setText('dateNow',faDate.format(new Date()));}
-setText('dateNow',faDate.format(new Date()));refreshAll();setTimeout(()=>$('loader').classList.add('hide'),5000);setInterval(loadWeather,15*60*1000);setInterval(loadAir,5*60*1000);
-$('refresh').addEventListener('click',refreshAll);
+const setText=(id,value)=>{const el=$(id);if(el)el.textContent=value};
+const validNum=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v));
+const showNum=(v,digits=0)=>validNum(v)?Number(v).toFixed(digits):'—';
+const localTehranTime=value=>{
+ if(!value)return null;
+ const raw=String(value);
+ const normalized=/Z$|[+-]\d\d:\d\d$/.test(raw)?raw:raw.replace(' ','T')+'+03:30';
+ const date=new Date(normalized);
+ return Number.isNaN(date.getTime())?null:date;
+};
+function aqiInfo(v){
+ if(v<=50)return{label:'پاک',color:'#4bd6a0',advice:'کیفیت هوا مطلوب است و برای فعالیت معمول در فضای باز مناسب ارزیابی می‌شود.'};
+ if(v<=100)return{label:'قابل‌قبول',color:'#f6cb65',advice:'کیفیت هوا قابل‌قبول است؛ افراد بسیار حساس بهتر است شرایط را زیر نظر داشته باشند.'};
+ if(v<=150)return{label:'ناسالم برای گروه‌های حساس',color:'#ff9c55',advice:'گروه‌های حساس بهتر است فعالیت طولانی و سنگین در فضای باز را کاهش دهند.'};
+ if(v<=200)return{label:'ناسالم',color:'#ff6677',advice:'بهتر است همه افراد فعالیت طولانی و سنگین در فضای باز را کاهش دهند.'};
+ if(v<=300)return{label:'بسیار ناسالم',color:'#c28bff',advice:'از فعالیت سنگین در فضای باز پرهیز کنید و اطلاعیه‌های رسمی را دنبال کنید.'};
+ return{label:'خطرناک',color:'#d98a9c',advice:'شرایط بسیار نامطلوب است؛ در فضای بسته بمانید و هشدارهای رسمی را دنبال کنید.'};
+}
+function renderAir(data){
+ const c=data?.current;
+ if(!c||!validNum(c.us_aqi)){
+  const notice=$('apiNotice');if(notice)notice.classList.add('show');
+  setText('liveText','شاخص هوا در دسترس نیست');return;
+ }
+ const v=Math.max(0,Math.round(Number(c.us_aqi))),info=aqiInfo(v);
+ setText('aqiValue',v);setText('aqiStatus',info.label);
+ const status=$('aqiStatus'),progress=$('gaugeProgress');
+ if(status)status.style.color=info.color;
+ if(progress){progress.style.stroke=info.color;progress.style.strokeDashoffset=565-(Math.min(v,500)/500)*565}
+ setText('airHeadline',v<=50?'هوای تهران پاک است':v<=100?'هوای تهران قابل‌قبول است':'کیفیت هوای تهران نیازمند توجه است');
+ setText('airAdvice',info.advice+' این شاخص بر پایه مدل‌سازی کیفیت هواست و اندازه‌گیری مستقیم ایستگاه‌های شهرداری نیست.');
+ setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');
+ setText('aqiChina',validNum(c.european_aqi)?Math.round(Number(c.european_aqi)):'—');
+ const updated=localTehranTime(c.time);
+ setText('airUpdated',updated?'آخرین به‌روزرسانی: '+faTime.format(updated):'زمان ثبت نشده');
+ setText('liveText','شاخص مدل‌سازی‌شده دریافت شد');
+ $('apiNotice')?.classList.remove('show');
+}
+function weatherInfo(code){
+ if(code===0)return['☀️','آفتابی'];
+ if([1,2].includes(code))return['🌤️','کمی ابری'];
+ if(code===3)return['☁️','ابری'];
+ if([45,48].includes(code))return['🌫️','مه‌آلود'];
+ if([51,53,55,56,57].includes(code))return['🌦️','نم‌نم باران'];
+ if([61,63,65,66,67,80,81,82].includes(code))return['🌧️','بارانی'];
+ if([71,73,75,77,85,86].includes(code))return['🌨️','برفی'];
+ if([95,96,99].includes(code))return['⛈️','رعدوبرق'];
+ return['🌡️','وضعیت متغیر'];
+}
+function renderForecast(day){
+ const root=$('forecast');
+ if(!root)return;
+ const times=Array.isArray(day?.time)?day.time:[];
+ const codes=Array.isArray(day?.weather_code)?day.weather_code:[];
+ const highs=Array.isArray(day?.temperature_2m_max)?day.temperature_2m_max:[];
+ const lows=Array.isArray(day?.temperature_2m_min)?day.temperature_2m_min:[];
+ if(!times.length){root.innerHTML='<div class="day">پیش‌بینی در دسترس نیست</div>';return}
+ const names=['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه'];
+ root.innerHTML=times.slice(0,5).map((date,i)=>{
+  const code=validNum(codes[i])?Number(codes[i]):null;
+  const [ico,label]=code===null?['—','نامشخص']:weatherInfo(code);
+  const parsed=new Date(String(date)+'T12:00:00Z');
+  const name=i===0?'امروز':(Number.isNaN(parsed.getTime())?'—':names[parsed.getUTCDay()]);
+  const hi=validNum(highs[i])?Math.round(Number(highs[i]))+'°':'—';
+  const lo=validNum(lows[i])?Math.round(Number(lows[i]))+'°':'—';
+  return '<div class="day"><div class="day-name">'+name+'</div><div class="day-icon" title="'+label+'">'+ico+'</div><div class="day-temp">'+hi+' <small>'+lo+'</small></div></div>';
+ }).join('');
+}
+function renderWeather(d){
+ const c=d?.current,day=d?.daily;
+ if(!c||!day||!Array.isArray(day.time)||!day.time.length)throw Error('invalid-weather-data');
+ const code=validNum(c.weather_code)?Number(c.weather_code):null;
+ const isNight=Number(c.is_day)===0;
+ const kind=code===null?'cloudy':code===0?'sunny':[1,2,3].includes(code)?'cloudy':[45,48].includes(code)?'fog':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':[71,73,75,77,85,86].includes(code)?'snow':[95,96,99].includes(code)?'storm':'cloudy';
+ const panel=document.querySelector('.weather-panel');
+ if(panel){
+  panel.classList.remove('night','day-sunny','day-cloudy','day-fog','day-rain','day-snow','day-storm','warm-weather','cold-weather','wet-weather');
+  panel.classList.add((isNight?'night ':'')+'day-'+kind);
+  const wind=validNum(c.wind_speed_10m)?Number(c.wind_speed_10m):0;
+  panel.classList.toggle('wind-strong',wind>=22);
+  panel.classList.toggle('warm-weather',validNum(c.temperature_2m)&&Number(c.temperature_2m)>=25);
+  panel.classList.toggle('cold-weather',validNum(c.temperature_2m)&&Number(c.temperature_2m)<=8);
+  panel.classList.toggle('wet-weather',['rain','storm','snow'].includes(kind));
+  panel.style.setProperty('--wind-speed',Math.max(.45,2.8-wind*.055)+'s');
+ }
+ const [icon,desc]=code===null?['🌡️','وضعیت نامشخص']:weatherInfo(code);
+ setText('weatherIcon',icon);setText('temperature',showNum(c.temperature_2m)+'°');
+ setText('weatherDesc',desc);setText('feelsLike',showNum(c.apparent_temperature)+'°');
+ setText('humidity',showNum(c.relative_humidity_2m)+'٪');
+ setText('wind',showNum(c.wind_speed_10m)+' km/h');
+ setText('rain',showNum(c.precipitation,1)+' mm');
+ setText('highLow',(validNum(day.temperature_2m_max?.[0])?showNum(day.temperature_2m_max[0])+'°':'—')+' / '+(validNum(day.temperature_2m_min?.[0])?showNum(day.temperature_2m_min[0])+'°':'—'));
+ const updated=localTehranTime(c.time);
+ setText('weatherUpdated',updated?'به‌روزرسانی '+faTime.format(updated):'زمان نامشخص');
+ renderForecast(day);
+}
+async function fetchJson(url,timeout=12000){
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try{
+  const response=await fetch(url,{cache:'no-store',signal:controller.signal});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  return await response.json();
+ }finally{clearTimeout(timer)}
+}
+let airTask=null,weatherTask=null;
+function loadAir(){
+ if(airTask)return airTask;
+ const q=new URLSearchParams({latitude:tehran.latitude,longitude:tehran.longitude,current:'us_aqi,european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide',timezone:'Asia/Tehran'});
+ airTask=(async()=>{
+  try{renderAir(await fetchJson('https://air-quality-api.open-meteo.com/v1/air-quality?'+q))}
+  catch(e){$('apiNotice')?.classList.add('show');setText('liveText',navigator.onLine?'دریافت شاخص هوا ناموفق بود':'اینترنت در دسترس نیست')}
+  finally{airTask=null}
+ })();
+ return airTask;
+}
+function loadWeather(){
+ if(weatherTask)return weatherTask;
+ const q=new URLSearchParams({latitude:tehran.latitude,longitude:tehran.longitude,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min',timezone:'Asia/Tehran',forecast_days:'5'});
+ weatherTask=(async()=>{
+  try{renderWeather(await fetchJson('https://api.open-meteo.com/v1/forecast?'+q))}
+  catch(e){setText('weatherDesc',navigator.onLine?'دریافت اطلاعات آب‌وهوا ناموفق بود':'اینترنت در دسترس نیست');setText('weatherUpdated','اتصال برقرار نشد');const forecast=$('forecast');if(forecast)forecast.innerHTML='<div class="day">پیش‌بینی در دسترس نیست</div>'}
+  finally{weatherTask=null}
+ })();
+ return weatherTask;
+}
+async function refreshAll(){
+ const b=$('refresh');
+ if(b){b.disabled=true;b.setAttribute('aria-busy','true');b.style.opacity='.6'}
+ await Promise.allSettled([loadAir(),loadWeather()]);
+ if(b){b.disabled=false;b.removeAttribute('aria-busy');b.style.opacity='1';b.style.transform=''}
+ setText('dateNow',faDate.format(new Date()));
+}
+setText('dateNow',faDate.format(new Date()));
+refreshAll();
+window.addEventListener('load',()=>setTimeout(()=>$('loader')?.classList.add('hide'),900));
+setTimeout(()=>$('loader')?.classList.add('hide'),5000);
+setInterval(loadWeather,15*60*1000);
+setInterval(loadAir,5*60*1000);
+$('refresh')?.addEventListener('click',refreshAll);
+window.addEventListener('online',refreshAll);
+window.addEventListener('offline',()=>{setText('liveText','اینترنت در دسترس نیست');setText('weatherUpdated','آفلاین')});
+
 </script>
 </body></html>
