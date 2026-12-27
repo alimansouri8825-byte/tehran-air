@@ -146,13 +146,13 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
    <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle class="progress" id="gaugeProgress" cx="100" cy="100" r="90"/></svg><div class="gauge-center"><div class="aqi-number" id="aqiValue">—</div><div class="aqi-label">شاخص AQI</div><div class="aqi-status" id="aqiStatus">در انتظار داده</div></div></div>
    <div class="air-summary"><h3 id="airHeadline">کیفیت هوای تهران</h3><p id="airAdvice">آخرین داده‌های ایستگاه‌های پایش تهران در این بخش نمایش داده می‌شود.</p><div class="metric-row"><div class="metric">PM2.5 <b id="mainPollutant">—</b></div><div class="metric">PM10 <b id="pm10Value">—</b></div><div class="metric">ایستگاه‌های تهران<b id="aqiChina">—</b></div></div></div>
   </div>
-  <div class="source-line"><span>زمان آخرین ثبت ایستگاه</span><span id="airUpdated">در انتظار داده</span></div>
+  <div class="source-line"><span>زمان آخرین به‌روزرسانی داده</span><span id="airUpdated">در انتظار داده</span></div>
   <div class="notice" id="apiNotice">دریافت شاخص کیفیت هوا ناموفق بود. اتصال اینترنت را بررسی کنید یا از دکمهٔ به‌روزرسانی استفاده کنید.</div>
  </section>
  <section class="panel weather-panel">
   <div class="weather-scene" aria-hidden="true"><canvas id="weather3D" class="weather-3d-canvas" aria-hidden="true"></canvas><div class="scene-water"></div><div class="scene-stars"></div><div class="scene-sun"></div><div class="scene-moon"></div><div class="scene-cloud cloud-a"></div><div class="scene-cloud cloud-b"></div><div class="scene-rain"></div><div class="scene-snow"></div><div class="weather-person" aria-hidden="true"><div class="person-hair"></div><div class="person-head"></div><div class="person-neck"></div><div class="person-arm left"><i class="person-hand"></i></div><div class="person-arm right"><i class="person-hand"></i></div><div class="person-body"></div><div class="person-coat-edge"></div><div class="person-scarf"></div><div class="person-leg left"></div><div class="person-leg right"></div></div></div>
   <div class="panel-head"><div class="panel-title">آب‌وهوای تهران</div><span class="panel-kicker" id="weatherUpdated">در حال دریافت…</span></div>
-  <div class="weather-top"><div class="weather-main"><div class="weather-icon" id="weatherIcon">⛅</div><div><div class="temp" id="temperature">—°</div><div class="weather-desc" id="weatherDesc">بیشینه پیش‌بینی امروز</div></div></div><div class="feels">کمینه دمای ۲۴ ساعت گذشته<b id="feelsLike">—°</b></div></div>
+  <div class="weather-top"><div class="weather-main"><div class="weather-icon" id="weatherIcon">⛅</div><div><div class="temp" id="temperature">—°</div><div class="weather-desc" id="weatherDesc">بیشینه پیش‌بینی امروز</div></div></div><div class="feels">دمای احساسی<b id="feelsLike">—°</b></div></div>
   <div class="weather-metrics">
    <div class="weather-metric"><span><em>💧</em> رطوبت نسبی</span><b id="humidity">—</b></div>
    <div class="weather-metric"><span><em>💨</em> سرعت باد</span><b id="wind">—</b></div>
@@ -389,19 +389,6 @@ function firstNumber(obj,keys){
  }
  return null;
 }
-function stationRegion(st){
- return String(st?.R??st?.Region??st?.region??st?.RegionName??st?.Region_Fa??st?.City??st?.city??'').trim();
-}
-function stationName(st){
- return String(st?.S??st?.Station??st?.station??st?.StationName??st?.Name??st?.name??'ایستگاه بدون نام').trim();
-}
-function stationAqi(st){
- return firstNumber(st,['AQI','Aqi','aqi','AQI24','AQI_24','AQIValue','AQIIndex','Index','A','a']);
-}
-function stationPollutant(st,kind){
- const keys=kind==='pm25'?['PM25','PM2_5','PM2.5','PM2_5Value','PM25Value','pm25']:['PM10','PM10Value','pm10'];
- return firstNumber(st,keys);
-}
 function renderAir(data){
  const c=data?.current;
  const v=Number(c?.us_aqi);
@@ -541,35 +528,7 @@ async function fetchJson(url,options={},timeout=15000){
   return await response.json();
  }finally{clearTimeout(timer)}
 }
-async function fetchText(url,timeout=20000){
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),timeout);
- try{
-  const response=await fetch(url,{cache:'no-store',signal:controller.signal,headers:{'Accept':'text/html'}});
-  if(!response.ok)throw Error('IRIMO HTTP '+response.status);
-  return await response.text();
- }finally{clearTimeout(timer)}
-}
 let airTask=null,weatherTask=null;
-async function fetchAqms(){
- const base='https://aqms.doe.ir/Home/LoadAQIMap';
- // AQMS issues a session cookie before returning the station layers.
- const sessionController=new AbortController();
- const sessionTimer=setTimeout(()=>sessionController.abort(),18000);
- let session;
- try{session=await fetch(base+'?',{method:'GET',credentials:'include',cache:'no-store',signal:sessionController.signal})}
- finally{clearTimeout(sessionTimer)}
- if(!session.ok)throw Error('AQMS session HTTP '+session.status);
- const layers=await Promise.all([1,2].map(id=>fetchJson(base+'?id='+id,{credentials:'include'},18000)));
- const merged=[];
- let stamp='';
- for(const layer of layers){
-  if(Array.isArray(layer?.D))merged.push(...layer.D);
-  if(layer?.T)stamp=layer.T;
- }
- if(!merged.length)throw Error('AQMS returned no station data');
- return{D:merged,T:stamp};
-}
 function loadAir(){
  if(airTask)return airTask;
  airTask=(async()=>{
