@@ -118,7 +118,7 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 /* Lightweight real-time 3D weather character (WebGL) */
 .weather-scene{overflow:hidden}
 .weather-3d-canvas{position:absolute;z-index:2;left:0;bottom:0;width:230px;height:300px;pointer-events:none;display:block}
-.weather-person{display:none!important}
+.weather-person{display:none}
 @media(max-width:520px){.weather-3d-canvas{width:180px;height:245px;left:-4px}}
 @media(prefers-reduced-motion:reduce){.weather-3d-canvas{opacity:.94}}
 
@@ -172,7 +172,8 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 let weather3D=null;
 function initWeather3D(){
  const canvas=$('weather3D');
- if(!canvas||!window.THREE)return;
+ if(!canvas)return;
+ if(!window.THREE){canvas.style.display='none';const fallback=document.querySelector('.weather-person');if(fallback)fallback.style.display='block';return;}
  try{
   const T=window.THREE;
   const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
