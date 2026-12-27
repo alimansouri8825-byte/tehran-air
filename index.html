@@ -242,34 +242,34 @@ function initWeather3D(){
   sphere(head,skinLight,[.125,-.045,.145],[.105,.115,.085],28);
   for(const side of [-1,1]){
    sphere(head,skin,[side*.249,-.025,.005],[.052,.085,.067],24);
-   sphere(head,skinLight,[side*.265,-.025,.052],[.023,.052,.025],20);
-   sphere(head,mat(0x986c5d,.9),[side*.276,-.027,.058],[.009,.029,.012],16);
+   sphere(head,skinLight,[side*.265,-.025,.092],[.023,.052,.025],20);
+   sphere(head,mat(0x986c5d,.9),[side*.276,-.027,.098],[.009,.029,.012],16);
   }
-  sphere(head,skinLight,[0,-.015,.205],[.038,.105,.052],28);
-  sphere(head,skin,[0,-.092,.235],[.055,.043,.052],28);
-  sphere(head,skinLight,[-.039,-.102,.22],[.025,.025,.025],20);
-  sphere(head,skinLight,[.039,-.102,.22],[.025,.025,.025],20);
+  sphere(head,skinLight,[0,-.015,.285],[.038,.105,.052],28);
+  sphere(head,skin,[0,-.092,.305],[.055,.043,.052],28);
+  sphere(head,skinLight,[-.039,-.102,.29],[.025,.025,.025],20);
+  sphere(head,skinLight,[.039,-.102,.29],[.025,.025,.025],20);
   const nostrilMat=mat(0x805b50,.95);
-  sphere(head,nostrilMat,[-.025,-.119,.252],[.012,.007,.008],12);
-  sphere(head,nostrilMat,[.025,-.119,.252],[.012,.007,.008],12);
+  sphere(head,nostrilMat,[-.025,-.119,.322],[.012,.007,.008],12);
+  sphere(head,nostrilMat,[.025,-.119,.322],[.012,.007,.008],12);
   const lip=mat(0x9e625e,.58),lipLight=mat(0xc17b72,.55);
-  sphere(head,lip,[0,-.174,.208],[.067,.018,.025],24);
-  sphere(head,lipLight,[0,-.19,.211],[.052,.014,.022],24);
-  sphere(head,skinLight,[0,-.145,.211],[.012,.035,.012],16);
+  sphere(head,lip,[0,-.174,.278],[.067,.018,.025],24);
+  sphere(head,lipLight,[0,-.19,.281],[.052,.014,.022],24);
+  sphere(head,skinLight,[0,-.145,.281],[.012,.035,.012],16);
   const iris=mat(0x536d70,.32),pupil=mat(0x10151c,.2),glint=new T.MeshBasicMaterial({color:0xffffff});
   const lid=mat(0xb77f69,.78),brow=mat(0x30262a,.9),lash=mat(0x292126,.9);
   for(const x of [-.092,.092]){
-   sphere(head,white,[x,.025,.202],[.043,.028,.022],24);
-   sphere(head,iris,[x,.024,.222],[.018,.021,.009],20);
-   sphere(head,pupil,[x,.024,.23],[.009,.013,.005],16);
-   sphere(head,glint,[x-.005,.032,.235],[.0045,.005,.003],10);
-   const upper=sphere(head,lid,[x,.052,.207],[.047,.012,.018],20);upper.rotation.z=x<0?-.08:.08;
-   sphere(head,skinLight,[x,.002,.205],[.044,.008,.015],20);
-   const browMesh=sphere(head,brow,[x,.081,.199],[.052,.012,.014],20);browMesh.rotation.z=x<0?-.12:.12;
-   const lowerLid=sphere(head,lash,[x,-.002,.214],[.039,.005,.009],16);lowerLid.rotation.z=x<0?.04:-.04;
+   sphere(head,white,[x,.025,.262],[.043,.028,.022],24);
+   sphere(head,iris,[x,.024,.282],[.018,.021,.009],20);
+   sphere(head,pupil,[x,.024,.29],[.009,.013,.005],16);
+   sphere(head,glint,[x-.005,.032,.295],[.0045,.005,.003],10);
+   const upper=sphere(head,lid,[x,.052,.267],[.047,.012,.018],20);upper.rotation.z=x<0?-.08:.08;
+   sphere(head,skinLight,[x,.002,.265],[.044,.008,.015],20);
+   const browMesh=sphere(head,brow,[x,.081,.259],[.052,.012,.014],20);browMesh.rotation.z=x<0?-.12:.12;
+   const lowerLid=sphere(head,lash,[x,-.002,.274],[.039,.005,.009],16);lowerLid.rotation.z=x<0?.04:-.04;
   }
-  sphere(head,skinLight,[-.15,-.075,.13],[.055,.055,.035],20);
-  sphere(head,skinLight,[.15,-.075,.13],[.055,.055,.035],20);
+  sphere(head,skinLight,[-.15,-.075,.20],[.055,.055,.035],20);
+  sphere(head,skinLight,[.15,-.075,.20],[.055,.055,.035],20);
   sphere(head,hair,[0,.205,-.015],[.263,.135,.245],40);
   sphere(head,hairHi,[0,.205,.17],[.225,.075,.075],28);
   for(let i=0;i<7;i++){
