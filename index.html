@@ -135,7 +135,7 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
  <div class="head-actions"><div class="live-pill"><i class="dot"></i><span id="liveText">در حال دریافت داده‌ها</span></div><button class="refresh" id="refresh" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button></div>
 </header>
 <section class="hero">
- <div><div class="eyebrow">ENVIRONMENTAL MONITORING / TEHRAN</div><h1>هوای تهران، <span>همین حالا</span></h1><p>نمایی زنده از کیفیت هوا و وضعیت آب‌وهوای پایتخت</p></div>
+ <div><div class="eyebrow">ENVIRONMENTAL MONITORING / TEHRAN</div><h1>هوای تهران، <span>پایش رسمی</span></h1><p>پایش ایستگاهی کیفیت هوا و پیش‌بینی رسمی آب‌وهوای پایتخت</p></div>
  <div class="datebox"><span>امروز به وقت تهران</span><strong id="dateNow">—</strong></div>
 </section>
 <main>
@@ -396,7 +396,7 @@ function stationName(st){
  return String(st?.S??st?.Station??st?.station??st?.StationName??st?.Name??st?.name??'ایستگاه بدون نام').trim();
 }
 function stationAqi(st){
- return firstNumber(st,['AQI','Aqi','aqi','AQI24','AQI_24','AQIValue','AQIIndex','Index','A','a','I']);
+ return firstNumber(st,['AQI','Aqi','aqi','AQI24','AQI_24','AQIValue','AQIIndex','Index','A','a']);
 }
 function stationPollutant(st,kind){
  const keys=kind==='pm25'?['PM25','PM2_5','PM2.5','PM2_5Value','PM25Value','pm25']:['PM10','PM10Value','pm10'];
@@ -476,7 +476,7 @@ function renderForecast(days){
   const wx=weatherTextInfo(day?.weather||day?.wxdesc,day?.weatherIcon);
   const hi=validNum(day?.maxTemp)?Math.round(Number(day.maxTemp))+'°':'—';
   const lo=validNum(day?.minTemp)?Math.round(Number(day.minTemp))+'°':'—';
-  return '<div class="day"><div class="day-name">'+name+'</div><div class="day-icon" title="'+wx.label+'">'+wx.icon+'</div><div class="day-temp">'+hi+' <small>'+lo+'</small></div><div class="day-name">'+wx.label+'</div></div>';
+  return '<div class="day"><div class="day-name">'+name+'</div><div class="day-icon" title="'+String(wx.detail).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')+'">'+wx.icon+'</div><div class="day-temp">'+hi+' <small>'+lo+'</small></div><div class="day-name">'+wx.label+'</div></div>';
  }).join('');
 }
 function renderWeather(data){
@@ -500,7 +500,7 @@ function renderWeather(data){
  }
  setText('weatherIcon',wx.icon);
  setText('temperature',validNum(today?.maxTemp)?Math.round(Number(today.maxTemp))+'°':'—°');
- setText('weatherDesc',wx.label+' · بیشینه پیش‌بینی امروز');
+ setText('weatherDesc',wx.label+' · '+(wx.detail!==wx.label?wx.detail+' · ':'')+'بیشینه پیش‌بینی امروز');
  setText('feelsLike',validNum(today?.minTemp)?Math.round(Number(today.minTemp))+'°':'—°');
  setText('humidity',city?.cityName||'تهران');
  setText('wind',city?.stationName||'—');
@@ -526,7 +526,8 @@ let airTask=null,weatherTask=null;
 async function fetchAqms(){
  const base='https://aqms.doe.ir/Home/LoadAQIMap';
  // AQMS issues a session cookie before returning the station layers.
- await fetch(base+'?',{method:'GET',credentials:'include',cache:'no-store'});
+ const session=await fetch(base+'?',{method:'GET',credentials:'include',cache:'no-store'});
+ if(!session.ok)throw Error('AQMS session HTTP '+session.status);
  const layers=await Promise.all([1,2].map(id=>fetchJson(base+'?id='+id,{credentials:'include'},18000)));
  const merged=[];
  let stamp='';
