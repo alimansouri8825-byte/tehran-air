@@ -114,6 +114,14 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 @media(max-width:520px){.weather-person{left:0;transform:scale(.7);opacity:.88}.weather-panel .weather-top,.weather-panel .weather-metrics{position:relative;z-index:3}}
 @media(prefers-reduced-motion:reduce){.weather-person,.person-hair,.person-body,.person-arm,.person-scarf,.person-scarf:after{animation:none!important}}
 
+
+/* Lightweight real-time 3D weather character (WebGL) */
+.weather-scene{overflow:hidden}
+.weather-3d-canvas{position:absolute;z-index:2;left:0;bottom:0;width:230px;height:300px;pointer-events:none;display:block}
+.weather-person{display:none!important}
+@media(max-width:520px){.weather-3d-canvas{width:180px;height:245px;left:-4px}}
+@media(prefers-reduced-motion:reduce){.weather-3d-canvas{opacity:.94}}
+
 </style>
 </head>
 <body>
@@ -139,7 +147,7 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
   <div class="notice" id="apiNotice">دریافت شاخص کیفیت هوا ناموفق بود. اتصال اینترنت را بررسی کنید یا از دکمهٔ به‌روزرسانی استفاده کنید.</div>
  </section>
  <section class="panel weather-panel">
-  <div class="weather-scene" aria-hidden="true"><div class="scene-stars"></div><div class="scene-sun"></div><div class="scene-moon"></div><div class="scene-cloud cloud-a"></div><div class="scene-cloud cloud-b"></div><div class="scene-rain"></div><div class="scene-snow"></div><div class="weather-person" aria-hidden="true"><div class="person-hair"></div><div class="person-head"></div><div class="person-neck"></div><div class="person-arm left"><i class="person-hand"></i></div><div class="person-arm right"><i class="person-hand"></i></div><div class="person-body"></div><div class="person-coat-edge"></div><div class="person-scarf"></div><div class="person-leg left"></div><div class="person-leg right"></div></div></div>
+  <div class="weather-scene" aria-hidden="true"><canvas id="weather3D" class="weather-3d-canvas" aria-hidden="true"></canvas><div class="scene-stars"></div><div class="scene-sun"></div><div class="scene-moon"></div><div class="scene-cloud cloud-a"></div><div class="scene-cloud cloud-b"></div><div class="scene-rain"></div><div class="scene-snow"></div><div class="weather-person" aria-hidden="true"><div class="person-hair"></div><div class="person-head"></div><div class="person-neck"></div><div class="person-arm left"><i class="person-hand"></i></div><div class="person-arm right"><i class="person-hand"></i></div><div class="person-body"></div><div class="person-coat-edge"></div><div class="person-scarf"></div><div class="person-leg left"></div><div class="person-leg right"></div></div></div>
   <div class="panel-head"><div class="panel-title">آب‌وهوای تهران</div><span class="panel-kicker" id="weatherUpdated">در حال دریافت…</span></div>
   <div class="weather-top"><div class="weather-main"><div class="weather-icon" id="weatherIcon">⛅</div><div><div class="temp" id="temperature">—°</div><div class="weather-desc" id="weatherDesc">در حال دریافت وضعیت هوا</div></div></div><div class="feels">دمای احساسی<b id="feelsLike">—°</b></div></div>
   <div class="weather-metrics">
@@ -157,7 +165,128 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 </main>
 <footer class="foot"><div><b>TEHRAN AIR</b> &nbsp;·&nbsp; پایش هوای پایتخت</div><div>اطلاعات این صفحه جنبهٔ اطلاع‌رسانی دارد و جایگزین هشدارهای رسمی نیست.</div></footer>
 </div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" crossorigin="anonymous"></script>
 <script>
+
+/* Procedural 3D character: all parts are real Three.js meshes. */
+let weather3D=null;
+function initWeather3D(){
+ const canvas=$('weather3D');
+ if(!canvas||!window.THREE)return;
+ try{
+  const T=window.THREE;
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  renderer.setSize(canvas.clientWidth||230,canvas.clientHeight||300,false);
+  renderer.outputColorSpace=T.SRGBColorSpace;
+  renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.18;
+  const scene=new T.Scene();
+  const camera=new T.PerspectiveCamera(29,230/300,.1,30);
+  camera.position.set(0,1.35,7.8);camera.lookAt(0,1.2,0);
+  scene.add(new T.HemisphereLight(0xdceeff,0x293449,2.1));
+  const key=new T.DirectionalLight(0xffe6ca,3.0);key.position.set(-3,5,5);scene.add(key);
+  const rim=new T.DirectionalLight(0x75cfff,2.0);rim.position.set(3,3,-3);scene.add(rim);
+  const mat=(color,rough=.72,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
+  const skin=mat(0xd6a27f,.78),skinLight=mat(0xe5b995,.7),hair=mat(0x211c20,.88),hairHi=mat(0x393039,.78);
+  const coat=mat(0x344f68,.48),coatLight=mat(0x5b7890,.52),pants=mat(0x182b40,.72),boots=mat(0x101b2a,.65),scarfMat=mat(0xd65f55,.55),eyeMat=mat(0x191b22,.35),white=mat(0xf4f5f2,.45);
+  const root=new T.Group();scene.add(root);root.position.set(0,-.08,0);
+  const sphere=(parent,m,pos,scale,seg=24)=>{const o=new T.Mesh(new T.SphereGeometry(1,seg,Math.max(12,seg>>1)),m);o.position.set(...pos);o.scale.set(...scale);parent.add(o);return o};
+  const capsule=(parent,m,pos,r,len,radial=16)=>{const o=new T.Mesh(new T.CapsuleGeometry(r,len,5,radial),m);o.position.set(...pos);parent.add(o);return o};
+  // Legs and winter boots
+  const hips=new T.Group();hips.position.set(0,.84,0);root.add(hips);
+  const legL=new T.Group(),legR=new T.Group();legL.position.set(-.19,0,0);legR.position.set(.19,0,0);hips.add(legL,legR);
+  capsule(legL,pants,[0,-.36,0],.105,.48);capsule(legR,pants,[0,-.36,0],.105,.48);
+  sphere(legL,boots,[0,-.69,.07],[.15,.095,.25]);sphere(legR,boots,[0,-.69,.07],[.15,.095,.25]);
+  // Torso, layered coat, collar and seams
+  const torso=new T.Group();torso.position.set(0,1.48,0);root.add(torso);
+  const body=capsule(torso,coat,[0,0,0],.34,.62,24);body.scale.set(1.02,1.13,.72);
+  sphere(torso,coatLight,[-.17,.03,.19],[.13,.47,.045]);
+  sphere(torso,coatLight,[.17,.03,.19],[.13,.47,.045]);
+  const zipper=new T.Mesh(new T.BoxGeometry(.012,.67,.018),mat(0xb7c9d4,.35,.3));zipper.position.set(0,-.02,.252);torso.add(zipper);
+  const collar=sphere(torso,coatLight,[0,.36,.04],[.31,.16,.28]);collar.rotation.x=-.24;
+  // Neck and head
+  capsule(torso,skin,[0,.56,0],.105,.18);
+  const head=new T.Group();head.position.set(0,.91,.025);torso.add(head);
+  sphere(head,skin,[0,0,0],[.255,.32,.235],32);
+  sphere(head,skinLight,[-.12,-.055,.17],[.12,.16,.075]);
+  sphere(head,skin,[.255,-.035,.015],[.055,.085,.07]);
+  sphere(head,skin,[-.255,-.035,.015],[.055,.085,.07]);
+  sphere(head,skin,[0,-.085,.219],[.042,.07,.045]);
+  // Eyes, brows and hairline
+  for(const x of [-.092,.092]){
+   sphere(head,white,[x,.025,.204],[.035,.024,.016],16);
+   sphere(head,eyeMat,[x,.024,.219],[.012,.018,.008],12);
+   const brow=sphere(head,hair,[x,.075,.205],[.047,.012,.014],12);brow.rotation.z=x<0?-.1:.1;
+  }
+  const cap=sphere(head,hair,[0,.19,-.015],[.27,.19,.25],24);
+  sphere(head,hairHi,[-.12,.22,.115],[.15,.085,.13],18);
+  for(let i=0;i<5;i++){const lock=sphere(head,i%2?hair:hairHi,[-.19+i*.095,.14,.18],[.075,.12,.08],16);lock.rotation.z=-.2+i*.1}
+  // Arms articulated at shoulders, sleeves and hands
+  const arms=[];
+  for(const side of [-1,1]){
+   const arm=new T.Group();arm.position.set(side*.34,.27,0);torso.add(arm);
+   const upper=capsule(arm,coat,[side*.02,-.18,0],.105,.28);upper.rotation.z=side*-.13;
+   const lower=capsule(arm,coatLight,[side*.045,-.43,.015],.085,.22);lower.rotation.z=side*-.1;
+   sphere(arm,skinLight,[side*.05,-.59,.035],[.075,.09,.07]);
+   arms.push({arm,side});
+  }
+  // Scarf with a wind-reactive trailing tail
+  const scarf=new T.Group();scarf.position.set(0,.43,.22);torso.add(scarf);
+  const scarfLoop=new T.Mesh(new T.TorusGeometry(.205,.065,12,32,Math.PI*1.7),scarfMat);scarfLoop.rotation.x=Math.PI/2;scarfLoop.rotation.z=.12;scarf.add(scarfLoop);
+  const tail=new T.Group();tail.position.set(.13,-.04,.02);scarf.add(tail);
+  const tailMesh=new T.Mesh(new T.CapsuleGeometry(.045,.5,5,12),scarfMat);tailMesh.position.set(.08,-.28,0);tailMesh.rotation.z=-.22;tail.add(tailMesh);
+  // Coat hem flap
+  const hem=new T.Group();hem.position.set(0,-.36,.015);torso.add(hem);
+  const flap=sphere(hem,coatLight,[.19,-.02,-.01],[.17,.34,.06]);flap.rotation.z=-.18;
+  // Small shoulder details
+  sphere(torso,coatLight,[-.29,.28,.05],[.13,.12,.13]);
+  let wind=4,condition='cloudy',night=false,last=0,raf=0,visible=true;
+  const clock=new T.Clock();
+  function resize(){
+   const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+   renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+  }
+  const ro=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
+  if(ro)ro.observe(canvas);else window.addEventListener('resize',resize);
+  function frame(){
+   if(!visible)return;
+   raf=requestAnimationFrame(frame);
+   const t=clock.getElapsedTime(),speed=Math.min(35,Math.max(0,wind));
+   const sway=Math.sin(t*1.15)*.025, gust=Math.sin(t*(1.1+speed*.11));
+   root.rotation.z=sway+gust*speed*.0018;
+   torso.rotation.z=gust*speed*.001;
+   head.rotation.z=Math.sin(t*.8)*.025-gust*speed*.0012;
+   arms.forEach(({arm,side})=>{arm.rotation.z=side*(.04+gust*speed*.0025);arm.rotation.x=Math.sin(t*1.2+side)*.035});
+   tail.rotation.z=-.12-gust*(.08+speed*.012);
+   tail.rotation.x=Math.sin(t*1.4)*.06;
+   hem.rotation.z=gust*(.015+speed*.0016);
+   legL.rotation.z=Math.sin(t*.8)*.012;legR.rotation.z=-Math.sin(t*.8)*.012;
+   if(condition==='snow'){scarf.rotation.z=-.08+gust*.04}
+   renderer.render(scene,camera);
+  }
+  function setWeather(data){
+   const c=data?.current||{};
+   wind=validNum(c.wind_speed_10m)?Number(c.wind_speed_10m):4;
+   const code=Number(c.weather_code);
+   condition=[71,73,75,77,85,86].includes(code)?'snow':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':[95,96,99].includes(code)?'storm':'clear';
+   night=Number(c.is_day)===0;
+   coat.color.set(condition==='snow'?0x526d83:condition==='rain'||condition==='storm'?0x263e58:night?0x293d58:0x344f68);
+   scarfMat.color.set(condition==='snow'?0xd65f55:condition==='rain'||condition==='storm'?0xc5d4df:0xd65f55);
+   key.intensity=night?1.35:3.0;rim.intensity=night?2.3:2.0;
+  }
+  function stop(){visible=false;cancelAnimationFrame(raf)}
+  function start(){if(!visible){visible=true;clock.start();frame()}}
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
+  weather3D={setWeather,stop,start,renderer,scene};
+  frame();
+ }catch(err){
+  canvas.style.display='none';
+  const fallback=document.querySelector('.weather-person');
+  if(fallback)fallback.style.display='block';
+ }
+}
+
 
 const $=id=>document.getElementById(id);
 const tehran={latitude:35.6892,longitude:51.3890};
@@ -232,6 +361,7 @@ function renderForecast(day){
  }).join('');
 }
 function renderWeather(d){
+ if(weather3D)weather3D.setWeather(d);
  const c=d?.current,day=d?.daily;
  if(!c||!day||!Array.isArray(day.time)||!day.time.length)throw Error('invalid-weather-data');
  const code=validNum(c.weather_code)?Number(c.weather_code):null;
@@ -297,6 +427,7 @@ async function refreshAll(){
  setText('dateNow',faDate.format(new Date()));
 }
 setText('dateNow',faDate.format(new Date()));
+initWeather3D();
 refreshAll();
 window.addEventListener('load',()=>setTimeout(()=>$('loader')?.classList.add('hide'),900));
 setTimeout(()=>$('loader')?.classList.add('hide'),5000);
