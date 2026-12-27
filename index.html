@@ -144,9 +144,9 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
   <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker">مقیاس استاندارد آمریکا</span></div>
   <div class="air-content">
    <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle class="progress" id="gaugeProgress" cx="100" cy="100" r="90"/></svg><div class="gauge-center"><div class="aqi-number" id="aqiValue">—</div><div class="aqi-label">شاخص AQI</div><div class="aqi-status" id="aqiStatus">در انتظار داده</div></div></div>
-   <div class="air-summary"><h3 id="airHeadline">کیفیت هوای تهران</h3><p id="airAdvice">برای نمایش شاخص واقعی، اتصال منبع داده باید تکمیل شود.</p><div class="metric-row"><div class="metric">PM2.5 <b id="mainPollutant">—</b></div><div class="metric">شاخص اروپا<b id="aqiChina">—</b></div></div></div>
+   <div class="air-summary"><h3 id="airHeadline">کیفیت هوای تهران</h3><p id="airAdvice">برای نمایش شاخص واقعی، اتصال منبع داده باید تکمیل شود.</p><div class="metric-row"><div class="metric">PM2.5 <b id="mainPollutant">—</b></div><div class="metric">PM10 <b id="pm10Value">—</b></div><div class="metric">شاخص اروپا<b id="aqiChina">—</b></div></div></div>
   </div>
-  <div class="source-line"><span>آخرین دریافت اطلاعات</span><span id="airUpdated">هنوز به‌روزرسانی نشده</span></div>
+  <div class="source-line"><span>زمان آخرین دادهٔ مدل</span><span id="airUpdated">در انتظار داده</span></div>
   <div class="notice" id="apiNotice">دریافت شاخص کیفیت هوا ناموفق بود. اتصال اینترنت را بررسی کنید یا از دکمهٔ به‌روزرسانی استفاده کنید.</div>
  </section>
  <section class="panel weather-panel">
@@ -159,6 +159,7 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
    <div class="weather-metric"><span><em>🌧️</em> بارش</span><b id="rain">— mm</b></div>
    <div class="weather-metric"><span><em>🌡️</em> بیشینه / کمینه</span><b id="highLow">— / —°</b></div>
   </div>
+  <div class="notice" id="weatherNotice">دریافت تازهٔ آب‌وهوا ناموفق بود؛ زمان آخرین داده را بررسی کنید.</div>
  </section>
 </div>
 <section class="section">
@@ -166,7 +167,7 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
  <div class="forecast" id="forecast"><div class="day">در حال دریافت…</div><div class="day">—</div><div class="day">—</div><div class="day">—</div><div class="day">—</div></div>
 </section>
 </main>
-<footer class="foot"><div><b>TEHRAN AIR</b> &nbsp;·&nbsp; پایش هوای پایتخت</div><div>اطلاعات این صفحه جنبهٔ اطلاع‌رسانی دارد و جایگزین هشدارهای رسمی نیست.</div></footer>
+<footer class="foot"><div><b>TEHRAN AIR</b> &nbsp;·&nbsp; پایش هوای پایتخت</div><div>منابع داده: Open-Meteo و CAMS</div><div>اطلاعات این صفحه مدل‌سازی‌شده است، جایگزین سنجش ایستگاهی یا هشدارهای رسمی نیست.</div></footer>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.min.js" crossorigin="anonymous"></script>
 <script>
@@ -377,15 +378,28 @@ function aqiInfo(v){
  if(v<=300)return{label:'بسیار ناسالم',color:'#c28bff',advice:'از فعالیت سنگین در فضای باز پرهیز کنید و اطلاعیه‌های رسمی را دنبال کنید.'};
  return{label:'خطرناک',color:'#d98a9c',advice:'شرایط بسیار نامطلوب است؛ در فضای بسته بمانید و هشدارهای رسمی را دنبال کنید.'};
 }
+function freshnessText(value,staleAfterHours){
+ const date=localTehranTime(value);
+ if(!date)return 'زمان داده نامشخص';
+ const mins=Math.floor((Date.now()-date.getTime())/60000);
+ if(mins < -10)return 'زمان مدل: '+faTime.format(date)+' · پیش‌بینی';
+ const age=Math.max(0,mins);
+ const ageText=age<1?'کمتر از یک دقیقه':age<60?age+' دقیقه':Math.floor(age/60)+' ساعت';
+ return 'داده: '+faTime.format(date)+' · '+ageText+(age>staleAfterHours*60?' · قدیمی':'');
+}
+function markFailed(id){
+ const el=$(id);
+ if(el)el.textContent=(el.textContent||'')+' · دریافت تازه ناموفق';
+}
 function renderAir(data){
  const c=data?.current;
  if(!c||!validNum(c.us_aqi)){
   const notice=$('apiNotice');if(notice)notice.classList.add('show');
   setText('aqiValue','—');setText('aqiStatus','نامشخص');setText('airHeadline','شاخص کیفیت هوا در دسترس نیست');
   setText('airAdvice','دادهٔ معتبر دریافت نشد؛ اتصال اینترنت یا سرویس داده را بررسی کنید.');
-  setText('mainPollutant','—');setText('aqiChina','—');setText('airUpdated','زمان ثبت نشده');
+  setText('mainPollutant','—');setText('pm10Value','—');setText('aqiChina','—');setText('airUpdated','زمان داده نامشخص');
   const progress=$('gaugeProgress');if(progress){progress.style.stroke='#91a9bb';progress.style.strokeDashoffset=565}
-  setText('liveText','شاخص هوا در دسترس نیست');return;
+  setText('liveText','شاخص آلودگی در دسترس نیست');return;
  }
  const v=Math.max(0,Math.round(Number(c.us_aqi))),info=aqiInfo(v);
  setText('aqiValue',v);setText('aqiStatus',info.label);
@@ -393,12 +407,12 @@ function renderAir(data){
  if(status)status.style.color=info.color;
  if(progress){progress.style.stroke=info.color;progress.style.strokeDashoffset=565-(Math.min(v,500)/500)*565}
  setText('airHeadline',v<=50?'هوای تهران پاک است':v<=100?'هوای تهران قابل‌قبول است':'کیفیت هوای تهران نیازمند توجه است');
- setText('airAdvice',info.advice+' این شاخص بر پایه مدل‌سازی کیفیت هواست و اندازه‌گیری مستقیم ایستگاه‌های شهرداری نیست.');
+ setText('airAdvice',info.advice+' شاخص از مدل کیفیت هوا محاسبه شده و اندازه‌گیری مستقیم ایستگاه‌های شهرداری نیست.');
  setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');
+ setText('pm10Value',validNum(c.pm10)?Number(c.pm10).toFixed(1)+' µg/m³':'—');
  setText('aqiChina',validNum(c.european_aqi)?Math.round(Number(c.european_aqi)):'—');
- const updated=localTehranTime(c.time);
- setText('airUpdated',updated?'آخرین به‌روزرسانی: '+faTime.format(updated):'زمان ثبت نشده');
- setText('liveText','شاخص مدل‌سازی‌شده دریافت شد');
+ setText('airUpdated',freshnessText(c.time,18));
+ setText('liveText','آخرین دادهٔ مدل آلودگی دریافت شد');
  $('apiNotice')?.classList.remove('show');
 }
 function weatherInfo(code){
@@ -456,8 +470,8 @@ function renderWeather(d){
  setText('wind',showNum(c.wind_speed_10m)+' km/h');
  setText('rain',showNum(c.precipitation,1)+' mm');
  setText('highLow',(validNum(day.temperature_2m_max?.[0])?showNum(day.temperature_2m_max[0])+'°':'—')+' / '+(validNum(day.temperature_2m_min?.[0])?showNum(day.temperature_2m_min[0])+'°':'—'));
- const updated=localTehranTime(c.time);
- setText('weatherUpdated',updated?'به‌روزرسانی '+faTime.format(updated):'زمان نامشخص');
+ setText('weatherUpdated',freshnessText(c.time,3));
+ $('weatherNotice')?.classList.remove('show');
  renderForecast(day);
 }
 async function fetchJson(url,timeout=12000){
@@ -475,7 +489,7 @@ function loadAir(){
  const q=new URLSearchParams({latitude:tehran.latitude,longitude:tehran.longitude,current:'us_aqi,european_aqi,pm2_5,pm10,ozone,nitrogen_dioxide,sulphur_dioxide,carbon_monoxide',timezone:'Asia/Tehran'});
  airTask=(async()=>{
   try{renderAir(await fetchJson('https://air-quality-api.open-meteo.com/v1/air-quality?'+q))}
-  catch(e){$('apiNotice')?.classList.add('show');setText('liveText',navigator.onLine?'دریافت شاخص هوا ناموفق بود':'اینترنت در دسترس نیست')}
+  catch(e){$('apiNotice')?.classList.add('show');markFailed('airUpdated');setText('liveText',navigator.onLine?'اتصال آلودگی ناموفق بود':'اینترنت در دسترس نیست')}
   finally{airTask=null}
  })();
  return airTask;
@@ -485,7 +499,7 @@ function loadWeather(){
  const q=new URLSearchParams({latitude:tehran.latitude,longitude:tehran.longitude,current:'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m',daily:'weather_code,temperature_2m_max,temperature_2m_min',timezone:'Asia/Tehran',forecast_days:'5'});
  weatherTask=(async()=>{
   try{renderWeather(await fetchJson('https://api.open-meteo.com/v1/forecast?'+q))}
-  catch(e){setText('weatherDesc',navigator.onLine?'دریافت اطلاعات آب‌وهوا ناموفق بود':'اینترنت در دسترس نیست');setText('weatherUpdated','اتصال برقرار نشد');const forecast=$('forecast');if(forecast)forecast.innerHTML='<div class="day">پیش‌بینی در دسترس نیست</div>'}
+  catch(e){$('weatherNotice')?.classList.add('show');markFailed('weatherUpdated');if(!navigator.onLine)setText('weatherUpdated','آفلاین · '+($('weatherUpdated')?.textContent||'آخرین داده'))}
   finally{weatherTask=null}
  })();
  return weatherTask;
@@ -502,8 +516,9 @@ initWeather3D();
 refreshAll();
 window.addEventListener('load',()=>setTimeout(()=>$('loader')?.classList.add('hide'),900));
 setTimeout(()=>$('loader')?.classList.add('hide'),5000);
-setInterval(loadWeather,15*60*1000);
-setInterval(loadAir,5*60*1000);
+setInterval(()=>{if(!document.hidden)loadWeather()},10*60*1000);
+setInterval(()=>{if(!document.hidden)loadAir()},10*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)refreshAll()});
 $('refresh')?.addEventListener('click',refreshAll);
 window.addEventListener('online',refreshAll);
 window.addEventListener('offline',()=>{setText('liveText','اینترنت در دسترس نیست');setText('weatherUpdated','آفلاین')});
