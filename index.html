@@ -181,19 +181,27 @@ function initWeather3D(){
   renderer.setSize(canvas.clientWidth||230,canvas.clientHeight||300,false);
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMappingExposure=1.18;
   const scene=new T.Scene();
   const camera=new T.PerspectiveCamera(29,230/300,.1,30);
   camera.position.set(0,1.35,7.8);camera.lookAt(0,1.2,0);
   scene.add(new T.HemisphereLight(0xdceeff,0x293449,2.1));
-  const key=new T.DirectionalLight(0xffe6ca,3.0);key.position.set(-3,5,5);scene.add(key);
+  const key=new T.DirectionalLight(0xffe6ca,3.2);key.position.set(-3,5,5);key.castShadow=true;key.shadow.mapSize.set(512,512);scene.add(key);
   const rim=new T.DirectionalLight(0x75cfff,2.0);rim.position.set(3,3,-3);scene.add(rim);
   const mat=(color,rough=.72,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-  const skin=mat(0xd6a27f,.78),skinLight=mat(0xe5b995,.7),hair=mat(0x211c20,.88),hairHi=mat(0x393039,.78);
+  const skin=mat(0xd6a27f,.72),skinLight=mat(0xe5b995,.66),hair=mat(0x211c20,.84),hairHi=mat(0x393039,.72);
+  // Fine procedural skin bump: subtle pores and natural surface breakup.
+  const poreCanvas=document.createElement('canvas');poreCanvas.width=256;poreCanvas.height=256;
+  const poreCtx=poreCanvas.getContext('2d'),poreData=poreCtx.createImageData(256,256);
+  for(let i=0;i<poreData.data.length;i+=4){const n=116+Math.floor(Math.abs(Math.sin(i*12.9898)*43758.5453)%22);poreData.data[i]=poreData.data[i+1]=poreData.data[i+2]=n;poreData.data[i+3]=255;}
+  poreCtx.putImageData(poreData,0,0);
+  const poreTexture=new T.CanvasTexture(poreCanvas);poreTexture.wrapS=poreTexture.wrapT=T.RepeatWrapping;poreTexture.repeat.set(2,2);
+  skin.bumpMap=poreTexture;skin.bumpScale=.009;skin.needsUpdate=true;
   const coat=mat(0x344f68,.48),coatLight=mat(0x5b7890,.52),pants=mat(0x182b40,.72),boots=mat(0x101b2a,.65),scarfMat=mat(0xd65f55,.55),eyeMat=mat(0x191b22,.35),white=mat(0xf4f5f2,.45);
   const root=new T.Group();scene.add(root);root.position.set(0,-.08,0);
-  const sphere=(parent,m,pos,scale,seg=24)=>{const o=new T.Mesh(new T.SphereGeometry(1,seg,Math.max(12,seg>>1)),m);o.position.set(...pos);o.scale.set(...scale);parent.add(o);return o};
-  const capsule=(parent,m,pos,r,len,radial=16)=>{const o=new T.Mesh(new T.CapsuleGeometry(r,len,5,radial),m);o.position.set(...pos);parent.add(o);return o};
+  const sphere=(parent,m,pos,scale,seg=24)=>{const o=new T.Mesh(new T.SphereGeometry(1,seg,Math.max(12,seg>>1)),m);o.position.set(...pos);o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
+  const capsule=(parent,m,pos,r,len,radial=16)=>{const o=new T.Mesh(new T.CapsuleGeometry(r,len,5,radial),m);o.position.set(...pos);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o};
   // Legs and winter boots
   const hips=new T.Group();hips.position.set(0,.84,0);root.add(hips);
   const legL=new T.Group(),legR=new T.Group();legL.position.set(-.19,0,0);legR.position.set(.19,0,0);hips.add(legL,legR);
@@ -206,23 +214,53 @@ function initWeather3D(){
   sphere(torso,coatLight,[.17,.03,.19],[.13,.47,.045]);
   const zipper=new T.Mesh(new T.BoxGeometry(.012,.67,.018),mat(0xb7c9d4,.35,.3));zipper.position.set(0,-.02,.252);torso.add(zipper);
   const collar=sphere(torso,coatLight,[0,.36,.04],[.31,.16,.28]);collar.rotation.x=-.24;
-  // Neck and head
+  // Neck and anatomically layered, high-detail face.
   capsule(torso,skin,[0,.56,0],.105,.18);
   const head=new T.Group();head.position.set(0,.91,.025);torso.add(head);
-  sphere(head,skin,[0,0,0],[.255,.32,.235],32);
-  sphere(head,skinLight,[-.12,-.055,.17],[.12,.16,.075]);
-  sphere(head,skin,[.255,-.035,.015],[.055,.085,.07]);
-  sphere(head,skin,[-.255,-.035,.015],[.055,.085,.07]);
-  sphere(head,skin,[0,-.085,.219],[.042,.07,.045]);
-  // Eyes, brows and hairline
-  for(const x of [-.092,.092]){
-   sphere(head,white,[x,.025,.204],[.035,.024,.016],16);
-   sphere(head,eyeMat,[x,.024,.219],[.012,.018,.008],12);
-   const brow=sphere(head,hair,[x,.075,.205],[.047,.012,.014],12);brow.rotation.z=x<0?-.1:.1;
+  sphere(head,skin,[0,0,0],[.252,.325,.235],48);
+  sphere(head,skin,[0,-.145,.105],[.192,.17,.17],32);
+  sphere(head,skinLight,[-.125,-.045,.145],[.105,.115,.085],28);
+  sphere(head,skinLight,[.125,-.045,.145],[.105,.115,.085],28);
+  for(const side of [-1,1]){
+   sphere(head,skin,[side*.249,-.025,.005],[.052,.085,.067],24);
+   sphere(head,skinLight,[side*.265,-.025,.052],[.023,.052,.025],20);
+   sphere(head,mat(0x986c5d,.9),[side*.276,-.027,.058],[.009,.029,.012],16);
   }
-  const cap=sphere(head,hair,[0,.19,-.015],[.27,.19,.25],24);
-  sphere(head,hairHi,[-.12,.22,.115],[.15,.085,.13],18);
-  for(let i=0;i<5;i++){const lock=sphere(head,i%2?hair:hairHi,[-.19+i*.095,.14,.18],[.075,.12,.08],16);lock.rotation.z=-.2+i*.1}
+  sphere(head,skinLight,[0,-.015,.205],[.038,.105,.052],28);
+  sphere(head,skin,[0,-.092,.235],[.055,.043,.052],28);
+  sphere(head,skinLight,[-.039,-.102,.22],[.025,.025,.025],20);
+  sphere(head,skinLight,[.039,-.102,.22],[.025,.025,.025],20);
+  const nostrilMat=mat(0x805b50,.95);
+  sphere(head,nostrilMat,[-.025,-.119,.252],[.012,.007,.008],12);
+  sphere(head,nostrilMat,[.025,-.119,.252],[.012,.007,.008],12);
+  const lip=mat(0x9e625e,.58),lipLight=mat(0xc17b72,.55);
+  sphere(head,lip,[0,-.174,.208],[.067,.018,.025],24);
+  sphere(head,lipLight,[0,-.19,.211],[.052,.014,.022],24);
+  sphere(head,skinLight,[0,-.145,.211],[.012,.035,.012],16);
+  const iris=mat(0x536d70,.32),pupil=mat(0x10151c,.2),glint=new T.MeshBasicMaterial({color:0xffffff});
+  const lid=mat(0xb77f69,.78),brow=mat(0x30262a,.9);
+  for(const x of [-.092,.092]){
+   sphere(head,white,[x,.025,.202],[.043,.028,.022],24);
+   sphere(head,iris,[x,.024,.222],[.018,.021,.009],20);
+   sphere(head,pupil,[x,.024,.23],[.009,.013,.005],16);
+   sphere(head,glint,[x-.005,.032,.235],[.0045,.005,.003],10);
+   const upper=sphere(head,lid,[x,.052,.207],[.047,.012,.018],20);upper.rotation.z=x<0?-.08:.08;
+   sphere(head,skinLight,[x,.002,.205],[.044,.008,.015],20);
+   const browMesh=sphere(head,brow,[x,.081,.199],[.052,.012,.014],20);browMesh.rotation.z=x<0?-.12:.12;
+  }
+  sphere(head,skinLight,[-.15,-.075,.13],[.055,.055,.035],20);
+  sphere(head,skinLight,[.15,-.075,.13],[.055,.055,.035],20);
+  sphere(head,hair,[0,.19,-.015],[.27,.19,.25],40);
+  sphere(head,hairHi,[-.12,.22,.115],[.15,.085,.13],24);
+  for(let i=0;i<9;i++){
+   const x=-.205+i*.051;
+   const lock=sphere(head,i%3===0?hairHi:hair,[x,.145+Math.sin(i*.65)*.018,.177],[.043,.105,.065],20);
+   lock.rotation.z=-.22+i*.055;
+  }
+  for(const side of [-1,1]){
+   const sideburn=sphere(head,hair,[side*.218,.035,.07],[.038,.105,.07],20);
+   sideburn.rotation.z=side*-.08;
+  }
   // Arms articulated at shoulders, sleeves and hands
   const arms=[];
   for(const side of [-1,1]){
