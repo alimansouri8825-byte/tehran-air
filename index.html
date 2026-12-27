@@ -117,9 +117,10 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 
 /* Lightweight real-time 3D weather character (WebGL) */
 .weather-scene{overflow:hidden}
-.weather-3d-canvas{position:absolute;z-index:2;left:0;bottom:0;width:230px;height:300px;pointer-events:none;display:block;filter:drop-shadow(0 10px 18px rgba(0,0,0,.18));will-change:transform}
+.weather-3d-canvas{position:absolute;z-index:2;left:0;bottom:0;width:270px;height:340px;pointer-events:none;display:block;filter:drop-shadow(0 13px 22px rgba(0,0,0,.34));will-change:transform}
+.weather-scene:before{content:"";position:absolute;z-index:1;left:0;right:0;bottom:0;height:39%;opacity:.72;background:linear-gradient(180deg,transparent 0%,rgba(7,19,32,.16) 24%,rgba(5,15,27,.82) 100%),repeating-linear-gradient(90deg,transparent 0 18px,rgba(8,19,31,.82) 18px 34px,transparent 34px 43px);clip-path:polygon(0 28%,5% 28%,5% 9%,11% 9%,11% 34%,17% 34%,17% 0,24% 0,24% 28%,30% 28%,30% 14%,37% 14%,37% 37%,44% 37%,44% 6%,51% 6%,51% 29%,58% 29%,58% 16%,65% 16%,65% 35%,72% 35%,72% 4%,79% 4%,79% 27%,86% 27%,86% 12%,93% 12%,93% 33%,100% 33%,100% 100%,0 100%);pointer-events:none}
 .weather-person{display:none}
-@media(max-width:520px){.weather-3d-canvas{width:180px;height:245px;left:-4px}}
+@media(max-width:520px){.weather-3d-canvas{width:205px;height:270px;left:-5px}}
 @media(prefers-reduced-motion:reduce){.weather-3d-canvas{opacity:.94}}
 
 </style>
@@ -176,8 +177,8 @@ function initWeather3D(){
  if(!window.THREE){canvas.style.display='none';const fallback=document.querySelector('.weather-person');if(fallback)fallback.style.display='block';return;}
  try{
   const T=window.THREE;
-  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
+  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance',stencil:false,depth:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.setSize(canvas.clientWidth||230,canvas.clientHeight||300,false);
   renderer.outputColorSpace=T.SRGBColorSpace;
   renderer.toneMapping=T.ACESFilmicToneMapping;
@@ -188,10 +189,10 @@ function initWeather3D(){
   const camera=new T.PerspectiveCamera(29,230/300,.1,30);
   camera.position.set(0,1.35,7.8);camera.lookAt(0,1.2,0);
   scene.add(new T.HemisphereLight(0xdceeff,0x293449,2.1));
-  const key=new T.DirectionalLight(0xffe6ca,3.2);key.position.set(-3,5,5);key.castShadow=true;key.shadow.mapSize.set(512,512);scene.add(key);
+  const key=new T.DirectionalLight(0xffe6ca,3.2);key.position.set(-3,5,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);
   const rim=new T.DirectionalLight(0x75cfff,2.0);rim.position.set(3,3,-3);scene.add(rim);
   const mat=(color,rough=.72,metal=0)=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal});
-  const skin=mat(0xd6a27f,.72),skinLight=mat(0xe5b995,.66),hair=mat(0x211c20,.84),hairHi=mat(0x393039,.72);
+  const skin=mat(0x925b3e,.76),skinLight=mat(0xb77b59,.7),hair=mat(0x111318,.9),hairHi=mat(0x272a30,.8);
   // Fine procedural skin bump: subtle pores and natural surface breakup.
   const poreCanvas=document.createElement('canvas');poreCanvas.width=256;poreCanvas.height=256;
   const poreCtx=poreCanvas.getContext('2d'),poreData=poreCtx.createImageData(256,256);
@@ -212,7 +213,7 @@ function initWeather3D(){
   envCtx.globalAlpha=.55;envCtx.fillStyle='#fff0d9';envCtx.beginPath();envCtx.ellipse(125,68,76,34,0,0,Math.PI*2);envCtx.fill();
   envCtx.fillStyle='#77cfff';envCtx.beginPath();envCtx.ellipse(410,110,48,90,0,0,Math.PI*2);envCtx.fill();
   const envTexture=new T.CanvasTexture(envCanvas);envTexture.mapping=T.EquirectangularReflectionMapping;envTexture.colorSpace=T.SRGBColorSpace;scene.environment=envTexture;
-  const coat=mat(0x344f68,.58),coatLight=mat(0x5b7890,.55),pants=mat(0x182b40,.76),boots=mat(0x101b2a,.68),scarfMat=mat(0xd65f55,.58),eyeMat=mat(0x191b22,.22),white=mat(0xf4f5f2,.25);
+  const coat=mat(0x238b43,.66),coatLight=mat(0x43b85d,.62),pants=mat(0x244d91,.82),boots=mat(0xe8edf2,.48),scarfMat=mat(0xd65f55,.58),eyeMat=mat(0x191b22,.22),white=mat(0xf4f5f2,.25);
   coat.bumpMap=fabricTexture;coat.bumpScale=.025;coatLight.bumpMap=fabricTexture;coatLight.bumpScale=.018;
   const root=new T.Group();scene.add(root);root.position.set(0,-.08,0);
   const groundGlow=new T.Mesh(new T.CircleGeometry(1.05,48),new T.MeshBasicMaterial({color:0x9bdcff,transparent:true,opacity:.10,depthWrite:false}));groundGlow.rotation.x=-Math.PI/2;groundGlow.position.set(0,-.02,-.12);groundGlow.scale.set(1,.34,1);scene.add(groundGlow);
@@ -222,14 +223,14 @@ function initWeather3D(){
   const hips=new T.Group();hips.position.set(0,.84,0);root.add(hips);
   const legL=new T.Group(),legR=new T.Group();legL.position.set(-.19,0,0);legR.position.set(.19,0,0);hips.add(legL,legR);
   capsule(legL,pants,[0,-.36,0],.105,.48);capsule(legR,pants,[0,-.36,0],.105,.48);
-  sphere(legL,boots,[0,-.69,.07],[.15,.095,.25]);sphere(legR,boots,[0,-.69,.07],[.15,.095,.25]);
+  sphere(legL,boots,[0,-.69,.07],[.16,.10,.27]);sphere(legR,boots,[0,-.69,.07],[.16,.10,.27]);const soleMat=mat(0x242a32,.8);sphere(legL,soleMat,[0,-.755,.075],[.16,.025,.27]);sphere(legR,soleMat,[0,-.755,.075],[.16,.025,.27]);
   // Torso, layered coat, collar and seams
   const torso=new T.Group();torso.position.set(0,1.48,0);root.add(torso);
   const body=capsule(torso,coat,[0,0,0],.34,.62,24);body.scale.set(1.02,1.13,.72);
-  sphere(torso,coatLight,[-.17,.03,.19],[.13,.47,.045]);
-  sphere(torso,coatLight,[.17,.03,.19],[.13,.47,.045]);
+  sphere(torso,coatLight,[-.235,.20,.12],[.095,.34,.15]);
+  sphere(torso,coatLight,[.235,.20,.12],[.095,.34,.15]);
   const zipper=new T.Mesh(new T.BoxGeometry(.012,.67,.018),mat(0xb7c9d4,.35,.3));zipper.position.set(0,-.02,.252);torso.add(zipper);
-  const collar=sphere(torso,coatLight,[0,.36,.04],[.31,.16,.28]);collar.rotation.x=-.24;
+  const collar=sphere(torso,coatLight,[0,.36,.04],[.25,.075,.22]);collar.rotation.x=-.24;const chainMat=mat(0xe5b94f,.28,.72);const chain=new T.Mesh(new T.TorusGeometry(.145,.009,8,48),chainMat);chain.position.set(0,.48,.145);chain.rotation.x=.12;torso.add(chain);const pendant=new T.Mesh(new T.OctahedronGeometry(.025,0),chainMat);pendant.position.set(0,.335,.292);torso.add(pendant);
   // Neck and anatomically layered, high-detail face.
   capsule(torso,skin,[0,.56,0],.105,.18);
   const head=new T.Group();head.position.set(0,.91,.025);torso.add(head);
@@ -267,12 +268,12 @@ function initWeather3D(){
   }
   sphere(head,skinLight,[-.15,-.075,.13],[.055,.055,.035],20);
   sphere(head,skinLight,[.15,-.075,.13],[.055,.055,.035],20);
-  sphere(head,hair,[0,.19,-.015],[.27,.19,.25],40);
-  sphere(head,hairHi,[-.12,.22,.115],[.15,.085,.13],24);
-  for(let i=0;i<9;i++){
-   const x=-.205+i*.051;
-   const lock=sphere(head,i%3===0?hairHi:hair,[x,.145+Math.sin(i*.65)*.018,.177],[.043,.105,.065],20);
-   lock.rotation.z=-.22+i*.055;
+  sphere(head,hair,[0,.205,-.015],[.263,.135,.245],40);
+  sphere(head,hairHi,[0,.205,.17],[.225,.075,.075],28);
+  for(let i=0;i<7;i++){
+   const x=-.18+i*.06;
+   const lock=sphere(head,hair,[x,.145,.178],[.035,.035,.04],16);
+   lock.rotation.z=-.12+i*.035;
   }
   for(const side of [-1,1]){
    const sideburn=sphere(head,hair,[side*.218,.035,.07],[.038,.105,.07],20);
@@ -282,13 +283,13 @@ function initWeather3D(){
   const arms=[];
   for(const side of [-1,1]){
    const arm=new T.Group();arm.position.set(side*.34,.27,0);torso.add(arm);
-   const upper=capsule(arm,coat,[side*.02,-.18,0],.105,.28);upper.rotation.z=side*-.13;
-   const lower=capsule(arm,coatLight,[side*.045,-.43,.015],.085,.22);lower.rotation.z=side*-.1;
-   sphere(arm,skinLight,[side*.05,-.59,.035],[.075,.09,.07]);
+   const upper=capsule(arm,skin,[side*.02,-.18,0],.105,.28);upper.rotation.z=side*-.13;
+   const lower=capsule(arm,skinLight,[side*.045,-.43,.015],.085,.22);lower.rotation.z=side*-.1;
+   sphere(arm,skin,[side*.05,-.59,.035],[.075,.09,.07]);
    arms.push({arm,side});
   }
   // Scarf with a wind-reactive trailing tail
-  const scarf=new T.Group();scarf.position.set(0,.43,.22);torso.add(scarf);
+  const scarf=new T.Group();scarf.position.set(0,.43,.22);torso.add(scarf);scarf.visible=false;
   const scarfLoop=new T.Mesh(new T.TorusGeometry(.205,.065,12,32,Math.PI*1.7),scarfMat);scarfLoop.rotation.x=Math.PI/2;scarfLoop.rotation.z=.12;scarf.add(scarfLoop);
   const tail=new T.Group();tail.position.set(.13,-.04,.02);scarf.add(tail);
   const tailMesh=new T.Mesh(new T.CapsuleGeometry(.045,.5,5,12),scarfMat);tailMesh.position.set(.08,-.28,0);tailMesh.rotation.z=-.22;tail.add(tailMesh);
@@ -333,8 +334,8 @@ function initWeather3D(){
    const code=validNum(c.weather_code)?Number(c.weather_code):null;
    condition=code===null?'cloudy':code===0?'clear':[1,2,3].includes(code)?'cloudy':[45,48].includes(code)?'fog':[71,73,75,77,85,86].includes(code)?'snow':[95,96,99].includes(code)?'storm':[51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)?'rain':'cloudy';
    night=Number(c.is_day)===0;
-   coat.color.set(condition==='snow'?0x526d83:condition==='rain'||condition==='storm'?0x263e58:night?0x293d58:0x344f68);
-   scarfMat.color.set(condition==='snow'?0xd65f55:condition==='rain'||condition==='storm'?0xc5d4df:0xd65f55);
+   coat.color.set(condition==='snow'?0x34734c:condition==='rain'||condition==='storm'?0x176638:night?0x16502e:0x238b43);
+   coatLight.color.set(condition==='snow'?0x65a878:condition==='rain'||condition==='storm'?0x25834a:0x43b85d);pants.color.set(condition==='rain'||condition==='storm'?0x1b376a:0x244d91);
    key.intensity=night?1.35:3.0;rim.intensity=night?2.3:2.0;
    renderer.render(scene,camera);
   }
