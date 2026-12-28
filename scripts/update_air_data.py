@@ -30,7 +30,7 @@ def main():
     now=datetime.now(timezone.utc); local=now.astimezone(ZoneInfo("Asia/Tehran"))
     doc={"source":SOURCE,"sourceUrl":SOURCE_URL,"status":"ok","city":"Tehran","timezone":"Asia/Tehran",
          "fetchedAt":now.isoformat(),"fetchedAtTehran":local.isoformat(),
-         "data":{"current":{"time":observed,"us_aqi":round(aqi),"pm2_5":num("pm2_5"),"pm10":num("pm10)}},
+         "data":{"current":{"time":observed,"us_aqi":round(aqi),"pm2_5":num("pm2_5"),"pm10":num("pm10")}}},
          "details":{"station":"برآورد مدل جهانی CAMS؛ نه اندازه‌گیری ایستگاهی","stationRowsUsed":0,
                     "provider":"Open-Meteo","model":"CAMS global atmospheric composition forecast",
                     "latitude":payload.get("latitude"),"longitude":payload.get("longitude")}}
