@@ -540,20 +540,34 @@ function loadAir(){
  if(airTask)return airTask;
  airTask=(async()=>{
   try{
-   const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
-   const fetchedAt=new Date(snapshot.fetchedAt);
-   const age=Date.now()-fetchedAt.getTime();
-   if(snapshot.status!=='ok'||!snapshot.data||!Number.isFinite(age)||age<0||age>90*60*1000){
-    throw Error('Shared Tehran AQI snapshot is unavailable or stale');
+   let airData=null,sourceLabel='داده مشترک TEHRAN AIR به‌روز است';
+   try{
+    const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
+    const fetchedAt=new Date(snapshot.fetchedAt);
+    const age=Date.now()-fetchedAt.getTime();
+    if(snapshot.status==='ok'&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
+     airData=snapshot.data;
+    }
+   }catch(e){}
+   if(!airData){
+    const directUrl='https://air-quality-api.open-meteo.com/v1/air-quality?latitude=35.6892&longitude=51.3890&current=us_aqi,european_aqi,pm2_5,pm10&timezone=Asia%2FTehran';
+    const direct=await fetchJson(directUrl,{},15000);
+    const current=direct?.current;
+    const observedAt=new Date(current?.time||'');
+    const age=Date.now()-observedAt.getTime();
+    if(!current||!Number.isFinite(Number(current.us_aqi))||!Number.isFinite(age)||age<0||age>90*60*1000){
+     throw Error('Direct Tehran AQI data is unavailable or stale');
+    }
+    airData=direct;
+    sourceLabel='داده کیفیت هوا مستقیماً دریافت شد';
    }
-   renderAir(snapshot.data);
-   setText('airUpdated','آخرین دریافت: '+faTime.format(fetchedAt));
-   setText('liveText','داده مشترک TEHRAN AIR به‌روز است');
+   renderAir(airData);
+   setText('liveText',sourceLabel);
    clearFailed('airUpdated');
   }catch(e){
-   /* داده قبلی به‌عنوان داده زنده نمایش داده نمی‌شود. */
+   /* داده قدیمی به‌عنوان داده زنده نمایش داده نمی‌شود. */
    markFailed('airUpdated');
-   setText('liveText','در انتظار به‌روزرسانی داده مشترک');
+   setText('liveText','در انتظار به‌روزرسانی داده کیفیت هوا');
    setText('airUpdated','داده تازه در دسترس نیست');
   }finally{airTask=null}
  })();
