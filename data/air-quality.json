@@ -3,12 +3,12 @@
   "status": "ok",
   "city": "Tehran",
   "timezone": "Asia/Tehran",
-  "fetchedAt": "2026-12-28T13:04:39.358750+00:00",
-  "fetchedAtTehran": "2026-12-28T16:34:39.358750+03:30",
+  "fetchedAt": "2026-12-28T18:02:37.389438+00:00",
+  "fetchedAtTehran": "2026-12-28T21:32:37.389438+03:30",
   "data": {
     "latitude": 35.700005,
     "longitude": 51.40001,
-    "generationtime_ms": 0.2046823501586914,
+    "generationtime_ms": 0.19502639770507812,
     "utc_offset_seconds": 12600,
     "timezone": "Asia/Tehran",
     "timezone_abbreviation": "GMT+3:30",
@@ -22,12 +22,12 @@
       "pm10": "μg/m³"
     },
     "current": {
-      "time": "2026-12-28T16:30",
+      "time": "2026-12-28T21:30",
       "interval": 3600,
       "us_aqi": 168,
-      "european_aqi": 110,
-      "pm2_5": 73.6,
-      "pm10": 74.5
+      "european_aqi": 112,
+      "pm2_5": 88.7,
+      "pm10": 92.4
     }
   }
 }
