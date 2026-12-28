@@ -1,11 +1,11 @@
 {
-  "source": "Open-Meteo Air Quality API (model fallback; not station measurements)",
-  "sourceUrl": "https://air-quality-api.open-meteo.com/",
+  "source": "Open-Meteo Air Quality API (CAMS global model; not station measurements)",
+  "sourceUrl": "https://open-meteo.com/en/docs/air-quality-api",
   "status": "ok",
   "city": "Tehran",
   "timezone": "Asia/Tehran",
-  "fetchedAt": "2026-12-28T18:22:20.592113+00:00",
-  "fetchedAtTehran": "2026-12-28T21:52:20.592113+03:30",
+  "fetchedAt": "2026-12-28T18:29:19.243525+00:00",
+  "fetchedAtTehran": "2026-12-28T21:59:19.243525+03:30",
   "data": {
     "current": {
       "time": "2026-12-28T21:30",
@@ -15,7 +15,11 @@
     }
   },
   "details": {
-    "station": "برآورد مدل شبکه‌ای؛ نه اندازه‌گیری ایستگاهی",
-    "stationRowsUsed": 0
+    "station": "برآورد مدل جهانی CAMS؛ نه اندازه‌گیری ایستگاهی",
+    "stationRowsUsed": 0,
+    "provider": "Open-Meteo",
+    "model": "CAMS global atmospheric composition forecast",
+    "latitude": 35.700005,
+    "longitude": 51.40001
   }
 }
