@@ -1,24 +1,57 @@
-name: Deploy TEHRAN AIR to GitHub Pages
+name: Update data and deploy TEHRAN AIR
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 concurrency:
-  group: "pages"
-  cancel-in-progress: true
+  group: tehran-air-pages
+  cancel-in-progress: false
 jobs:
   deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Fetch Tehran AQI snapshot
+        run: python scripts/update_air_data.py
+      - name: Publish shared data file
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git reset --mixed origin/main
+            git add data/air-quality.json
+            git commit -m "Update Tehran air quality data"
+            if git push origin HEAD:main; then
+              break
+            fi
+            echo "Push raced with another update; retrying..."
+            sleep 2
+          done
+          if [ "$attempt" -eq 3 ]; then
+            git fetch origin main
+            if ! git merge-base --is-ancestor HEAD origin/main; then
+              echo "Could not publish air-quality data after three attempts"
+              exit 1
+            fi
+          fi
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
