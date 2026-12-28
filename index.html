@@ -129,9 +129,13 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 .loader-logo{filter:drop-shadow(0 0 20px rgba(0,217,245,.42)) drop-shadow(0 0 16px rgba(120,49,255,.3))}
 .brand img{filter:drop-shadow(0 0 11px rgba(0,217,245,.35)) drop-shadow(0 0 8px rgba(120,49,255,.22))}
 </style>
+<style>
+/* Shared MANSOURI GROUP five-second loader */
+.site-loader{position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at center,#102317 0,#070907 55%);display:flex;align-items:center;justify-content:center;transition:opacity .45s,visibility .45s}.site-loader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}.site-loader-inner{text-align:center;width:min(420px,85vw);padding:24px}.site-loader-logo{display:block;width:104px;height:104px;object-fit:contain;object-position:center;border:3px solid #00dff5;border-radius:22px;margin:0 auto 18px;background:#080b16;filter:drop-shadow(0 0 14px #00dff566) drop-shadow(0 0 10px #8b45ff44);animation:siteLoaderPulse 1.5s ease-in-out infinite}.site-loader-maker{font-size:clamp(28px,7vw,42px);font-weight:900;letter-spacing:3px;color:#f5fff6;text-shadow:0 0 20px #39ff6840;direction:ltr}.site-loader-name{font-size:15px;color:#39ff68;letter-spacing:3px;margin-top:5px;direction:ltr}.site-loader-line{height:4px;background:#1b2b20;border-radius:9px;margin:24px 0 10px;overflow:hidden}.site-loader-line i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff315c,#39ff68,#00dff5);animation:siteLoaderProgress 5s linear forwards;box-shadow:0 0 12px #00dff5}.site-loader-note{color:#7d9182;font-size:10px;letter-spacing:1.5px;line-height:1.8}@keyframes siteLoaderProgress{to{width:100%}}@keyframes siteLoaderPulse{50%{transform:scale(1.06);filter:drop-shadow(0 0 28px #39ff68)}}@media(prefers-reduced-motion:reduce){.site-loader-logo{animation:none}}
+</style>
 </head>
 <body>
-<div class="loader" id="loader"><div class="loader-inner"><img class="loader-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="نشان اختصاصی MANSOURI GAME — OVERDRIVE CIRCUIT"><div class="loader-name">MANSOURI GAME</div><div class="loader-sub">TEHRAN AIR · نبض هوای پایتخت</div><div class="load-line"><i></i></div></div></div>
+<div class="site-loader" id="site-loader" role="status" aria-label="در حال بارگذاری TEHRAN AIR"><div class="site-loader-inner"><img class="site-loader-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="لوگوی مشترک MANSOURI GAME — OVERDRIVE CIRCUIT"><div class="site-loader-maker">MANSOURI GAME</div><div class="site-loader-name">TEHRAN AIR</div><div class="site-loader-line"><i></i></div><div class="site-loader-note">TEHRAN AIR · نبض هوای پایتخت</div></div></div>
 <div class="wrap">
 <header>
  <a class="brand" href="#" aria-label="تهران ایر"><img src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="لوگوی MANSOURI GAME"><div><div class="brand-name">TEHRAN AIR</div><div class="brand-tag">نبض هوای پایتخت</div></div></a>
@@ -585,7 +589,7 @@ async function refreshAll(){
 setText('dateNow',faDate.format(new Date()));
 initWeather3D();
 refreshAll();
-setTimeout(()=>$('loader')?.classList.add('hide'),5000);
+setTimeout(()=>$('site-loader').classList.add('is-hidden'),5000);
 setInterval(()=>{if(!document.hidden)loadWeather()},10*60*1000);
 setInterval(()=>{if(!document.hidden)loadAir()},60*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&navigator.onLine)refreshAll()});
