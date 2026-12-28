@@ -406,14 +406,14 @@ function renderAir(data,snapshot){
  if(status)status.style.color=info.color;
  if(progress){progress.style.stroke=info.color;progress.style.strokeDashoffset=565-(Math.min(v,500)/500)*565}
  setText('airHeadline','شاخص کیفیت هوای تهران');
- const official=String(snapshot?.source||'').includes('Tehran Air Quality Control Company');
-  setText('airAdvice',info.advice+(official?' شاخص بر پایه داده‌های ایستگاه‌های سنجش شرکت کنترل کیفیت هوای تهران است.':' این عدد برآورد مدل شبکه‌ای Open-Meteo است و اندازه‌گیری مستقیم ایستگاه نیست.'));
+ const iqair=String(snapshot?.source||'').includes('IQAir AirVisual API');
+  setText('airAdvice',info.advice+' این شاخص از دادهٔ شهری شبکهٔ IQAir دریافت شده و لزوماً نمایندهٔ یک ایستگاه مشخص نیست.');
   const sourceLink=$('airSourceLink');
-  if(sourceLink){sourceLink.href=snapshot?.sourceUrl||'https://airnow.tehran.ir/';sourceLink.textContent=official?'شرکت کنترل کیفیت هوای تهران':'Open-Meteo (برآورد مدل)';}
-  setText('airSourceKicker',official?'داده رسمی ایستگاه‌های تهران':'برآورد مدل؛ نه اندازه‌گیری ایستگاهی');
+  if(sourceLink){sourceLink.href=snapshot?.sourceUrl||'https://www.iqair.com/air-quality/iran/tehran/tehran';sourceLink.textContent='IQAir AirVisual';}
+  setText('airSourceKicker','دادهٔ شهری شبکهٔ جهانی IQAir');
  setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');
  setText('pm10Value',validNum(c.pm10)?Number(c.pm10).toFixed(1)+' µg/m³':'—');
- setText('aqiChina',data?.details?.station||'ایستگاه تهران');
+ setText('aqiChina',data?.details?.station||'دادهٔ شهری IQAir');
  setText('airUpdated',c.time?'به‌روزرسانی: '+faTime.format(new Date(c.time)):'زمان ثبت نشده');
  setText('liveText','داده کیفیت هوا دریافت شد');
  clearFailed('airUpdated');
@@ -549,13 +549,13 @@ function loadAir(){
     const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
     const fetchedAt=new Date(snapshot.fetchedAt);
     const age=Date.now()-fetchedAt.getTime();
-    if(snapshot.status==='ok'&&['Tehran Air Quality Control Company (official station data)','Open-Meteo Air Quality API (model fallback; not station measurements)'].includes(snapshot.source)&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
+    if(snapshot.status==='ok'&&snapshot.source==='IQAir AirVisual API (Tehran city data)'&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
      airSnapshot=snapshot;airData=snapshot.data;
-     sourceLabel=snapshot.source.includes('Tehran Air Quality Control Company')?'داده رسمی ایستگاه‌های تهران دریافت شد':'داده برآوردی مدل هواشناسی دریافت شد';
+     sourceLabel='دادهٔ شهری IQAir دریافت شد';
     }
    }catch(e){}
    if(!airData){
-    throw Error('Official Tehran AQI snapshot is unavailable or stale');
+    throw Error('IQAir Tehran AQI snapshot is unavailable or stale');
    }
    renderAir(airData,airSnapshot);
    setText('liveText',sourceLabel);
