@@ -148,12 +148,12 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 <main>
 <div class="grid">
  <section class="panel air-panel">
-  <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker">گزارش زنده WAQI از تهران</span></div>
+  <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker" id="airSourceKicker">داده رسمی ایستگاه‌های تهران</span></div>
   <div class="air-content">
    <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle class="progress" id="gaugeProgress" cx="100" cy="100" r="90"/></svg><div class="gauge-center"><div class="aqi-number" id="aqiValue">—</div><div class="aqi-label">شاخص AQI</div><div class="aqi-status" id="aqiStatus">در انتظار داده</div></div></div>
    <div class="air-summary"><h3 id="airHeadline">کیفیت هوای تهران</h3><p id="airAdvice">آخرین داده‌های ایستگاه‌های پایش تهران در این بخش نمایش داده می‌شود.</p><div class="metric-row"><div class="metric">PM2.5 <b id="mainPollutant">—</b></div><div class="metric">PM10 <b id="pm10Value">—</b></div><div class="metric">ایستگاه‌های تهران<b id="aqiChina">—</b></div></div></div>
   </div>
-  <div class="source-line"><span>منبع: <a href="https://aqicn.org/" target="_blank" rel="noopener">World Air Quality Index (WAQI)</a></span><span id="airUpdated">در انتظار داده</span></div>
+  <div class="source-line"><span>منبع: <a id="airSourceLink" href="https://airnow.tehran.ir/" target="_blank" rel="noopener">شرکت کنترل کیفیت هوای تهران</a></span><span id="airUpdated">در انتظار داده</span></div>
   
  </section>
  <section class="panel weather-panel">
@@ -396,7 +396,7 @@ function firstNumber(obj,keys){
  }
  return null;
 }
-function renderAir(data){
+function renderAir(data,snapshot){
  const c=data?.current;
  const v=Number(c?.us_aqi);
  if(!c||!Number.isFinite(v)){throw Error('Official Tehran AQI data unavailable')}
@@ -406,7 +406,11 @@ function renderAir(data){
  if(status)status.style.color=info.color;
  if(progress){progress.style.stroke=info.color;progress.style.strokeDashoffset=565-(Math.min(v,500)/500)*565}
  setText('airHeadline','شاخص کیفیت هوای تهران');
- setText('airAdvice',info.advice+' این شاخص از گزارش زنده WAQI برای تهران دریافت شده است؛ ممکن است با میانگین سایر ایستگاه‌ها تفاوت داشته باشد.');
+ const official=String(snapshot?.source||'').includes('Tehran Air Quality Control Company');
+  setText('airAdvice',info.advice+(official?' شاخص بر پایه داده‌های ایستگاه‌های سنجش شرکت کنترل کیفیت هوای تهران است.':' این عدد برآورد مدل شبکه‌ای Open-Meteo است و اندازه‌گیری مستقیم ایستگاه نیست.'));
+  const sourceLink=$('airSourceLink');
+  if(sourceLink){sourceLink.href=snapshot?.sourceUrl||'https://airnow.tehran.ir/';sourceLink.textContent=official?'شرکت کنترل کیفیت هوای تهران':'Open-Meteo (برآورد مدل)';}
+  setText('airSourceKicker',official?'داده رسمی ایستگاه‌های تهران':'برآورد مدل؛ نه اندازه‌گیری ایستگاهی');
  setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');
  setText('pm10Value',validNum(c.pm10)?Number(c.pm10).toFixed(1)+' µg/m³':'—');
  setText('aqiChina',data?.details?.station||'ایستگاه تهران');
@@ -540,19 +544,20 @@ function loadAir(){
  if(airTask)return airTask;
  airTask=(async()=>{
   try{
-   let airData=null,sourceLabel='داده زنده WAQI دریافت شد';
+   let airData=null,airSnapshot=null,sourceLabel='داده کیفیت هوا دریافت شد';
    try{
     const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
     const fetchedAt=new Date(snapshot.fetchedAt);
     const age=Date.now()-fetchedAt.getTime();
-    if(snapshot.status==='ok'&&snapshot.source==='World Air Quality Index (WAQI)'&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
-     airData=snapshot.data;
+    if(snapshot.status==='ok'&&['Tehran Air Quality Control Company (official station data)','Open-Meteo Air Quality API (model fallback; not station measurements)'].includes(snapshot.source)&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
+     airSnapshot=snapshot;airData=snapshot.data;
+     sourceLabel=snapshot.source.includes('Tehran Air Quality Control Company')?'داده رسمی ایستگاه‌های تهران دریافت شد':'داده برآوردی مدل هواشناسی دریافت شد';
     }
    }catch(e){}
    if(!airData){
     throw Error('Official Tehran AQI snapshot is unavailable or stale');
    }
-   renderAir(airData);
+   renderAir(airData,airSnapshot);
    setText('liveText',sourceLabel);
    clearFailed('airUpdated');
   }catch(e){
