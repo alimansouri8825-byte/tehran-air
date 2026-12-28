@@ -148,12 +148,12 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 <main>
 <div class="grid">
  <section class="panel air-panel">
-  <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker" id="airSourceKicker">داده رسمی ایستگاه‌های تهران</span></div>
+  <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker" id="airSourceKicker">برآورد مدل جهانی کیفیت هوا</span></div>
   <div class="air-content">
    <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle class="progress" id="gaugeProgress" cx="100" cy="100" r="90"/></svg><div class="gauge-center"><div class="aqi-number" id="aqiValue">—</div><div class="aqi-label">شاخص AQI</div><div class="aqi-status" id="aqiStatus">در انتظار داده</div></div></div>
    <div class="air-summary"><h3 id="airHeadline">کیفیت هوای تهران</h3><p id="airAdvice">آخرین داده‌های ایستگاه‌های پایش تهران در این بخش نمایش داده می‌شود.</p><div class="metric-row"><div class="metric">PM2.5 <b id="mainPollutant">—</b></div><div class="metric">PM10 <b id="pm10Value">—</b></div><div class="metric">ایستگاه‌های تهران<b id="aqiChina">—</b></div></div></div>
   </div>
-  <div class="source-line"><span>منبع: <a id="airSourceLink" href="https://www.iqair.com/air-quality/iran/tehran/tehran" target="_blank" rel="noopener">IQAir AirVisual</a></span><span id="airUpdated">در انتظار داده</span></div>
+  <div class="source-line"><span>منبع: <a id="airSourceLink" href="https://open-meteo.com/en/docs/air-quality-api" target="_blank" rel="noopener">Open-Meteo (مدل CAMS)</a></span><span id="airUpdated">در انتظار داده</span></div>
   
  </section>
  <section class="panel weather-panel">
@@ -406,14 +406,14 @@ function renderAir(data,snapshot){
  if(status)status.style.color=info.color;
  if(progress){progress.style.stroke=info.color;progress.style.strokeDashoffset=565-(Math.min(v,500)/500)*565}
  setText('airHeadline','شاخص کیفیت هوای تهران');
- const iqair=String(snapshot?.source||'').includes('IQAir AirVisual API');
-  setText('airAdvice',info.advice+' این شاخص از دادهٔ شهری شبکهٔ IQAir دریافت شده و لزوماً نمایندهٔ یک ایستگاه مشخص نیست.');
+ const iqair=String(snapshot?.source||'').includes('Open-Meteo (مدل CAMS) API');
+  setText('airAdvice',info.advice+' این شاخص برآورد مدل جهانی CAMS از طریق Open-Meteo است و اندازه‌گیری مستقیم ایستگاه نیست.');
   const sourceLink=$('airSourceLink');
-  if(sourceLink){sourceLink.href=snapshot?.sourceUrl||'https://www.iqair.com/air-quality/iran/tehran/tehran';sourceLink.textContent='IQAir AirVisual';}
-  setText('airSourceKicker','دادهٔ شهری شبکهٔ جهانی IQAir');
+  if(sourceLink){sourceLink.href=snapshot?.sourceUrl||'https://open-meteo.com/en/docs/air-quality-api';sourceLink.textContent='Open-Meteo (مدل CAMS)';}
+  setText('airSourceKicker','برآورد مدل جهانی CAMS؛ نه دادهٔ ایستگاهی');
  setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');
  setText('pm10Value',validNum(c.pm10)?Number(c.pm10).toFixed(1)+' µg/m³':'—');
- setText('aqiChina',data?.details?.station||'دادهٔ شهری IQAir');
+ setText('aqiChina',data?.details?.station||'برآورد مدل جهانی CAMS');
  setText('airUpdated',c.time?'به‌روزرسانی: '+faTime.format(new Date(c.time)):'زمان ثبت نشده');
  setText('liveText','داده کیفیت هوا دریافت شد');
  clearFailed('airUpdated');
@@ -549,13 +549,13 @@ function loadAir(){
     const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
     const fetchedAt=new Date(snapshot.fetchedAt);
     const age=Date.now()-fetchedAt.getTime();
-    if(snapshot.status==='ok'&&snapshot.source==='IQAir AirVisual API (Tehran city data)'&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
+    if(snapshot.status==='ok'&&snapshot.source==='Open-Meteo (مدل CAMS) API (Tehran city data)'&&snapshot.data&&Number.isFinite(age)&&age>=0&&age<=90*60*1000){
      airSnapshot=snapshot;airData=snapshot.data;
-     sourceLabel='دادهٔ شهری IQAir دریافت شد';
+     sourceLabel='برآورد مدل جهانی CAMS دریافت شد';
     }
    }catch(e){}
    if(!airData){
-    throw Error('IQAir Tehran AQI snapshot is unavailable or stale');
+    throw Error('Open-Meteo Tehran air-quality snapshot is unavailable or stale');
    }
    renderAir(airData,airSnapshot);
    setText('liveText',sourceLabel);
