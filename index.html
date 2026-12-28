@@ -148,7 +148,7 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 <main>
 <div class="grid">
  <section class="panel air-panel">
-  <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker">داده ایستگاه‌های پایش تهران</span></div>
+  <div class="panel-head"><div class="panel-title">شاخص کیفیت هوا <span style="color:var(--cyan);direction:ltr;display:inline-block">AQI</span></div><span class="panel-kicker">گزارش زنده IQAir از تهران</span></div>
   <div class="air-content">
    <div class="gauge"><svg viewBox="0 0 200 200" aria-hidden="true"><circle class="track" cx="100" cy="100" r="90"/><circle class="progress" id="gaugeProgress" cx="100" cy="100" r="90"/></svg><div class="gauge-center"><div class="aqi-number" id="aqiValue">—</div><div class="aqi-label">شاخص AQI</div><div class="aqi-status" id="aqiStatus">در انتظار داده</div></div></div>
    <div class="air-summary"><h3 id="airHeadline">کیفیت هوای تهران</h3><p id="airAdvice">آخرین داده‌های ایستگاه‌های پایش تهران در این بخش نمایش داده می‌شود.</p><div class="metric-row"><div class="metric">PM2.5 <b id="mainPollutant">—</b></div><div class="metric">PM10 <b id="pm10Value">—</b></div><div class="metric">ایستگاه‌های تهران<b id="aqiChina">—</b></div></div></div>
@@ -406,10 +406,10 @@ function renderAir(data){
  if(status)status.style.color=info.color;
  if(progress){progress.style.stroke=info.color;progress.style.strokeDashoffset=565-(Math.min(v,500)/500)*565}
  setText('airHeadline','شاخص کیفیت هوای تهران');
- setText('airAdvice',info.advice+' این شاخص از داده‌های سامانه پایش کیفیت هوای تهران دریافت شده است.');
+ setText('airAdvice',info.advice+' این شاخص از گزارش زنده IQAir برای تهران دریافت شده است.');
  setText('mainPollutant',validNum(c.pm2_5)?Number(c.pm2_5).toFixed(1)+' µg/m³':'—');
  setText('pm10Value',validNum(c.pm10)?Number(c.pm10).toFixed(1)+' µg/m³':'—');
- setText('aqiChina',validNum(data?.details?.stationRowsUsed)?String(data.details.stationRowsUsed)+' ایستگاه':'داده رسمی');
+ setText('aqiChina',validNum(data?.details?.stations)?String(data.details.stations)+' ایستگاه':'گزارش IQAir');
  setText('airUpdated',c.time?'به‌روزرسانی: '+faTime.format(new Date(c.time)):'زمان ثبت نشده');
  setText('liveText','داده کیفیت هوا دریافت شد');
  clearFailed('airUpdated');
@@ -540,7 +540,7 @@ function loadAir(){
  if(airTask)return airTask;
  airTask=(async()=>{
   try{
-   let airData=null,sourceLabel='داده رسمی ایستگاه‌های تهران';
+   let airData=null,sourceLabel='داده زنده IQAir دریافت شد';
    try{
     const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
     const fetchedAt=new Date(snapshot.fetchedAt);
