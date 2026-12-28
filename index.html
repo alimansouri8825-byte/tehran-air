@@ -533,13 +533,21 @@ function loadAir(){
  if(airTask)return airTask;
  airTask=(async()=>{
   try{
-   const q=new URLSearchParams({latitude:'35.6892',longitude:'51.3890',current:'us_aqi,european_aqi,pm2_5,pm10',timezone:'Asia/Tehran'});
-   const data=await fetchJson('https://air-quality-api.open-meteo.com/v1/air-quality?'+q,{},18000);
-   renderAir(data);
+   const snapshot=await fetchJson('./data/air-quality.json?ts='+Date.now(),{},12000);
+   const fetchedAt=new Date(snapshot.fetchedAt);
+   const age=Date.now()-fetchedAt.getTime();
+   if(snapshot.status!=='ok'||!snapshot.data||!Number.isFinite(age)||age<0||age>90*60*1000){
+    throw Error('Shared Tehran AQI snapshot is unavailable or stale');
+   }
+   renderAir(snapshot.data);
+   setText('airUpdated','آخرین دریافت: '+faTime.format(fetchedAt));
+   setText('liveText','داده مشترک TEHRAN AIR به‌روز است');
+   clearFailed('airUpdated');
   }catch(e){
-   /* پیام خطای اتصال در صفحه نمایش داده نمی‌شود. */markFailed('airUpdated');
-   setText('liveText','در انتظار به‌روزرسانی');
-   if(!navigator.onLine)setText('airUpdated','در انتظار داده');
+   /* داده قبلی به‌عنوان داده زنده نمایش داده نمی‌شود. */
+   markFailed('airUpdated');
+   setText('liveText','در انتظار به‌روزرسانی داده مشترک');
+   setText('airUpdated','داده تازه در دسترس نیست');
   }finally{airTask=null}
  })();
  return airTask;
