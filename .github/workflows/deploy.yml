@@ -29,6 +29,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch Tehran AQI snapshot
+        env:
+          IQAIR_API_KEY: ${{ secrets.IQAIR_API_KEY }}
         run: python scripts/update_air_data.py
       - name: Publish shared data file
         run: |
@@ -38,6 +40,10 @@ jobs:
             git fetch origin main
             git reset --mixed origin/main
             git add data/air-quality.json
+            if git diff --cached --quiet; then
+              echo "No new AQI snapshot to publish."
+              break
+            fi
             git commit -m "Update Tehran air quality data"
             if git push origin HEAD:main; then
               break
