@@ -1,0 +1,43 @@
+name: Test AQMS source
+on:
+  push:
+    paths:
+      - ".github/workflows/test-aqms.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Test public AQMS endpoint
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.parse
+          import urllib.request
+          url = "https://aqms.doe.ir/Home/GetAQIDataByRegion/"
+          body = urllib.parse.urlencode({"Date": "1404/12/08 11:00", "type": "2"}).encode()
+          headers = {
+              "User-Agent": "Mozilla/5.0",
+              "Accept": "application/json, text/javascript, */*; q=0.01",
+              "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+              "X-Requested-With": "XMLHttpRequest",
+              "Origin": "https://aqms.doe.ir",
+              "Referer": "https://aqms.doe.ir/",
+          }
+          req = urllib.request.Request(url, data=body, headers=headers, method="POST")
+          with urllib.request.urlopen(req, timeout=30) as response:
+              raw = response.read().decode("utf-8-sig")
+              print("HTTP:", response.status)
+          data = json.loads(raw)
+          print("ROOT TYPE:", type(data).__name__)
+          print("ROOT KEYS:", list(data)[:20] if isinstance(data, dict) else "not-object")
+          rows = data.get("Data", []) if isinstance(data, dict) else []
+          tehran = [x for x in rows if "تهران" in str(x.get("Region_Fa", "")) or "تهران" in str(x.get("StateName_Fa", ""))]
+          print("TOTAL ROWS:", len(rows))
+          print("TEHRAN ROWS:", json.dumps(tehran[:8], ensure_ascii=False))
+          if not tehran:
+              raise SystemExit("AQMS endpoint responded, but no Tehran row was found.")
+          PY
