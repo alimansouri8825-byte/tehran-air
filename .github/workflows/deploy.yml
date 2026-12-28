@@ -28,9 +28,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Fetch Tehran AQI snapshot
-        env:
-          IQAIR_API_KEY: ${{ secrets.IQAIR_API_KEY }}
+      - name: Fetch Tehran air-quality model data
         run: python scripts/update_air_data.py
       - name: Publish shared data file
         run: |
