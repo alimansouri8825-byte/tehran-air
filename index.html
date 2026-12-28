@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#07111d">
 <meta name="description" content="TEHRAN AIR؛ پایش شاخص کیفیت هوا و وضعیت آب‌وهوای تهران">
 <title>TEHRAN AIR | نبض هوای تهران</title>
-<link rel="icon" type="image/webp" href="https://assets.promptbase.com/DALLE_IMAGES/IhAJZkzTJOa80z7TVed4GltyQUi1/resized/1687784737553_800x800.webp?alt=media&token=c26f8c8f-7096-490b-aca3-1a86a949b65d">
+<link rel="icon" type="image/svg+xml" href="./assets/brand/mansouri-game-overdrive-circuit.svg">
 <link rel="preconnect" href="https://air-quality-api.open-meteo.com"><link rel="preconnect" href="https://api.open-meteo.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -125,13 +125,16 @@ header{height:88px;display:flex;align-items:center;justify-content:space-between
 @media(max-width:520px){.weather-3d-canvas{width:205px;height:270px;left:-5px}}
 @media(prefers-reduced-motion:reduce){.weather-3d-canvas{opacity:.94}}
 
+.loader-logo,.brand img{object-fit:contain}
+.loader-logo{filter:drop-shadow(0 0 20px rgba(0,217,245,.42)) drop-shadow(0 0 16px rgba(120,49,255,.3))}
+.brand img{filter:drop-shadow(0 0 11px rgba(0,217,245,.35)) drop-shadow(0 0 8px rgba(120,49,255,.22))}
 </style>
 </head>
 <body>
-<div class="loader" id="loader"><div class="loader-inner"><img class="loader-logo" src="https://assets.promptbase.com/DALLE_IMAGES/IhAJZkzTJOa80z7TVed4GltyQUi1/resized/1687784737553_800x800.webp?alt=media&token=c26f8c8f-7096-490b-aca3-1a86a949b65d" alt="لوگوی MANSOURI GAME"><div class="loader-name">MANSOURI GAME</div><div class="loader-sub">TEHRAN AIR · نبض هوای پایتخت</div><div class="load-line"><i></i></div></div></div>
+<div class="loader" id="loader"><div class="loader-inner"><img class="loader-logo" src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="نشان اختصاصی MANSOURI GAME — OVERDRIVE CIRCUIT"><div class="loader-name">MANSOURI GAME</div><div class="loader-sub">TEHRAN AIR · نبض هوای پایتخت</div><div class="load-line"><i></i></div></div></div>
 <div class="wrap">
 <header>
- <a class="brand" href="#" aria-label="تهران ایر"><img src="https://assets.promptbase.com/DALLE_IMAGES/IhAJZkzTJOa80z7TVed4GltyQUi1/resized/1687784737553_800x800.webp?alt=media&token=c26f8c8f-7096-490b-aca3-1a86a949b65d" alt="لوگوی MANSOURI GAME"><div><div class="brand-name">TEHRAN AIR</div><div class="brand-tag">نبض هوای پایتخت</div></div></a>
+ <a class="brand" href="#" aria-label="تهران ایر"><img src="./assets/brand/mansouri-game-overdrive-circuit.svg" alt="لوگوی MANSOURI GAME"><div><div class="brand-name">TEHRAN AIR</div><div class="brand-tag">نبض هوای پایتخت</div></div></a>
  <div class="head-actions"><div class="live-pill"><i class="dot"></i><span id="liveText">در حال دریافت داده‌ها</span></div><button class="refresh" id="refresh" title="به‌روزرسانی" aria-label="به‌روزرسانی">↻</button></div>
 </header>
 <section class="hero">
