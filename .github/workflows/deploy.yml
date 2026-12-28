@@ -29,6 +29,8 @@ jobs:
         with:
           python-version: "3.12"
       - name: Fetch Tehran AQI snapshot
+        env:
+          WAQI_TOKEN: ${{ secrets.WAQI_TOKEN }}
         run: python scripts/update_air_data.py
       - name: Publish shared data file
         run: |
