@@ -1,7 +1,33 @@
 {
-  "source": "IQAir AirVisual",
-  "status": "not_configured",
-  "message": "Add repository secret IQAIR_API_KEY and run the Update Tehran air data workflow.",
-  "fetchedAt": null,
-  "data": null
+  "source": "Open-Meteo Air Quality API via TEHRAN AIR",
+  "status": "ok",
+  "city": "Tehran",
+  "timezone": "Asia/Tehran",
+  "fetchedAt": "2026-12-28T10:11:44.075444+00:00",
+  "fetchedAtTehran": "2026-12-28T13:41:44.075444+03:30",
+  "data": {
+    "latitude": 35.700005,
+    "longitude": 51.40001,
+    "generationtime_ms": 0.25963783264160156,
+    "utc_offset_seconds": 12600,
+    "timezone": "Asia/Tehran",
+    "timezone_abbreviation": "GMT+3:30",
+    "elevation": 1173.0,
+    "current_units": {
+      "time": "iso8601",
+      "interval": "seconds",
+      "us_aqi": "USAQI",
+      "european_aqi": "EAQI",
+      "pm2_5": "μg/m³",
+      "pm10": "μg/m³"
+    },
+    "current": {
+      "time": "2026-12-28T13:30",
+      "interval": 3600,
+      "us_aqi": 167,
+      "european_aqi": 107,
+      "pm2_5": 59.6,
+      "pm10": 61.0
+    }
+  }
 }
