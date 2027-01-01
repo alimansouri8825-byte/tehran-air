@@ -4,14 +4,14 @@
   "status": "ok",
   "city": "Tehran",
   "timezone": "Asia/Tehran",
-  "fetchedAt": "2027-01-01T18:15:02.666513+00:00",
-  "fetchedAtTehran": "2027-01-01T21:45:02.666513+03:30",
+  "fetchedAt": "2027-01-01T23:41:10.162682+00:00",
+  "fetchedAtTehran": "2027-01-02T03:11:10.162682+03:30",
   "data": {
     "current": {
-      "time": "2027-01-01T21:30",
-      "us_aqi": 164,
-      "pm2_5": 102.9,
-      "pm10": 105.2
+      "time": "2027-01-02T02:30",
+      "us_aqi": 162,
+      "pm2_5": 37.6,
+      "pm10": 38.0
     }
   },
   "details": {
